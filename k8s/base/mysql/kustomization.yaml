@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: mysql
+      app.kubernetes.io/part-of: robotics-parts-inventory
+    includeSelectors: false
+resources:
+  - statefulset.yaml
+  - service.yaml
+  - networkpolicy.yaml
+configMapGenerator:
+  - name: mysql-config
+    files:
+      - policy.cnf
+  - name: mysql-init
+    files:
+      - 01-roles.sh
+generatorOptions:
+  disableNameSuffixHash: false

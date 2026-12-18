@@ -1,0 +1,14 @@
+# Server hardening + variant password policy (password_min_length=14,
+# password_require_symbol=yes). The "loose-" prefix lets mysqld start before
+# the validate_password component is installed by 01-roles.sh; after that
+# the values apply on every start (they are also SET PERSIST-ed).
+[mysqld]
+skip-name-resolve
+local-infile = 0
+max_connections = 100
+loose-validate_password.policy = MEDIUM
+loose-validate_password.length = 14
+loose-validate_password.special_char_count = 1
+loose-validate_password.mixed_case_count = 1
+loose-validate_password.number_count = 1
+loose-validate_password.check_user_name = ON

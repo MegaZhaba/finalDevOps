@@ -4,3 +4,4 @@ namespace: campus
 resources:
   - namespace.yaml
   - app
+  - mysql

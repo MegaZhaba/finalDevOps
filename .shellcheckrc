@@ -1,0 +1,4 @@
+# SC2016: our ops scripts pass '$(cat /run/secrets/...)' in single quotes to
+# `kubectl exec ... bash -c` ON PURPOSE: it must expand inside the pod (where the
+# secret file is mounted), never on the operator's machine or in CI logs.
+disable=SC2016
