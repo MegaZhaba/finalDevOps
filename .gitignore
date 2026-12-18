@@ -1,6 +1,8 @@
 .env
 *.env
 !.env.example
+# not a secret: the personal variant values, read by CI, Terraform docs and ops scripts
+!variant.env
 .venv/
 venv/
 __pycache__/
