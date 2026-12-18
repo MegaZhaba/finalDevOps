@@ -1,0 +1,11 @@
+# Optional remote state (create the bucket once by hand or with a tiny
+# bootstrap stack, then `terraform init -migrate-state`).
+terraform {
+  backend "s3" {
+    bucket       = "dv-islam-uzakov-3435-tfstate"
+    key          = "campus-platform/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}

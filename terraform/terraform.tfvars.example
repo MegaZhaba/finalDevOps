@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (git-ignored) and adjust. Defaults already match the variant.
+# admin_cidr   = "203.0.113.7/32"   # your IP, only if you want SSH; otherwise use SSM
+# ssh_key_name = "vockey"           # Learner Lab key pair
+# use_lab_instance_profile = false  # own AWS account: create a dedicated IAM role
+# budget_email = "you@example.com"  # own account only
