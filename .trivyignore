@@ -1,0 +1,3 @@
+# Accepted findings. Every entry needs a reason; reviewed in each release.
+# (empty on purpose: Terraform/K8s exceptions are inline next to the resource,
+#  as "trivy:ignore:<ID>" comments with the reason)
