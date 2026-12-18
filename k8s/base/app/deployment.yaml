@@ -1,0 +1,115 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campus-app
+spec:
+  replicas: 2 # HPA takes over (min 2)
+  revisionHistoryLimit: 10 # keeps old ReplicaSets for `kubectl rollout undo`
+  selector:
+    matchLabels:
+      app: campus-app
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0 # never drop below the current capacity
+      maxSurge: 1 # start one new pod, wait until it is Ready, then remove an old one
+  template:
+    metadata:
+      labels:
+        app: campus-app
+        app.kubernetes.io/name: campus-app
+    spec:
+      serviceAccountName: campus-app
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      # spread replicas over both nodes, so the node failure drill keeps one alive
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: campus-app
+      containers:
+        - name: app
+          image: campus-app # replaced by kustomize: <ECR repo>:<git sha | semver>
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: campus-app-config
+          env:
+            # secrets are files from the campus-app-secrets Secret (never env values)
+            - name: SECRET_KEY_FILE
+              value: /run/secrets/app/SECRET_KEY
+            - name: DB_PASSWORD_FILE
+              value: /run/secrets/app/DB_PASSWORD
+            # the app fills ${DB_PASSWORD} from DB_PASSWORD_FILE and URL-encodes it
+            - name: DB_URL
+              value: mysql+pymysql://app_rw:${DB_PASSWORD}@mysql.campus.svc.cluster.local:3306/campus
+          volumeMounts:
+            - name: secrets
+              mountPath: /run/secrets/app
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz # checks MySQL and the S3 bucket
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          lifecycle:
+            preStop:
+              # keep serving while the endpoint is removed from the Service and Traefik,
+              # so a rolling update loses no requests
+              exec:
+                command: ["sleep", "5"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: secrets
+          secret:
+            secretName: campus-app-secrets # created by External Secrets from SSM
+            defaultMode: 0400
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: data
+          emptyDir:
+            sizeLimit: 64Mi

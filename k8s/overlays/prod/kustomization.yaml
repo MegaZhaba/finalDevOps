@@ -1,0 +1,11 @@
+# The only environment: the k3s cluster of the variant (dv-islam-uzakov-3435).
+# CD sets the image tag here with `kustomize edit set image` (git SHA on main,
+# semver on a release tag). `latest` is never deployed.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: campus-app
+    newName: ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app
+    newTag: set-by-cd
