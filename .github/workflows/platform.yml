@@ -13,5 +13,5 @@ jobs:
     runs-on: [self-hosted, linux, dv-islam-uzakov-3435]
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ops/platform-install.sh
