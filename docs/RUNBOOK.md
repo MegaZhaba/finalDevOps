@@ -44,12 +44,12 @@ aws ssm get-parameters-by-path --path /dv-islam-uzakov-3435 --recursive --query 
 2. Protection and environments (re-run with the full list once all checks exist):
    ```bash
    CHECKS="lint-test gitleaks pip-audit iac-scan build-scan password-policy" \
-     ops/github-setup.sh <you>/dv-islam-uzakov-3435-campus-platform "$(terraform -chdir=terraform output -raw app_url)"
+     ops/github-setup.sh MegaZhaba/finalDevOps "$(terraform -chdir=terraform output -raw app_url)"
    ```
 3. Self-hosted runner (Settings → Actions → Runners → New → copy the token), on the server:
    ```bash
-   curl -fsSLO https://raw.githubusercontent.com/<you>/dv-islam-uzakov-3435-campus-platform/main/ops/install-runner.sh
-   sudo bash install-runner.sh https://github.com/<you>/dv-islam-uzakov-3435-campus-platform <token>
+   curl -fsSLO https://raw.githubusercontent.com/MegaZhaba/finalDevOps/main/ops/install-runner.sh
+   sudo bash install-runner.sh https://github.com/MegaZhaba/finalDevOps <token>
    ```
 4. Settings → Actions → General → "Require approval for all outside collaborators" (public
    repo + self-hosted runner: fork PRs must never run on it; our self-hosted jobs have no
