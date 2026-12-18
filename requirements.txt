@@ -8,5 +8,5 @@ PyMySQL==1.1.1
 cryptography==50.0.2
 prometheus-client==0.21.1
 clickhouse-connect==0.8.17
-boto3==1.38.0
+boto3==1.45.1
 google-cloud-storage==3.1.0
