@@ -18,7 +18,8 @@ LABEL org.opencontainers.image.title="robotics-parts-inventory" \
       org.opencontainers.image.version="${APP_VERSION}" \
       org.opencontainers.image.revision="${GIT_SHA}"
 # pick up Debian security fixes newer than the base image (keeps Trivy green)
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+# --error-on=any: a failed index refresh must fail the build, not ship an unpatched image
+RUN apt-get update --error-on=any && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 ENV PATH="/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
