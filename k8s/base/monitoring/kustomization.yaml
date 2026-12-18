@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - servicemonitors.yaml
+  - prometheusrule.yaml
+# The dashboard JSON lives in monitoring/grafana/ (exported from Grafana);
+# Grafana's sidecar loads every ConfigMap labelled grafana_dashboard=1.
+configMapGenerator:
+  - name: grafana-dashboard-campus
+    files:
+      - campus-platform.json=../../../monitoring/grafana/campus-platform.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Campus

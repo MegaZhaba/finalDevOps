@@ -16,6 +16,7 @@ env:
   GITLEAKS_VERSION: 8.21.2
   KUSTOMIZE_VERSION: 5.5.0
   KUBECONFORM_VERSION: 0.6.7
+  PROMETHEUS_VERSION: 3.17.0
 
 jobs:
   lint-test:
@@ -90,6 +91,19 @@ jobs:
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             rendered.yaml
+
+  alert-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: promtool check + unit tests of the alert thresholds
+        run: |
+          curl -sSL "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz" \
+            | tar xz --strip-components=1 "prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool"
+          yq '.spec' k8s/base/monitoring/prometheusrule.yaml > monitoring/tests/campus-alerts.rules.yaml
+          ./promtool check rules monitoring/tests/campus-alerts.rules.yaml
+          ./promtool test rules monitoring/tests/alerts-test.yaml
+          python3 -m json.tool monitoring/grafana/campus-platform.json > /dev/null
 
   build-scan:
     runs-on: ubuntu-latest

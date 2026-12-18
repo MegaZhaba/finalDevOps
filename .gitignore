@@ -20,3 +20,4 @@ data/
 # keys
 *.pem
 *.key
+monitoring/tests/campus-alerts.rules.yaml
