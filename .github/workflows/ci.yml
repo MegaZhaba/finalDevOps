@@ -55,7 +55,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pip-audit==2.9.0
-      - run: pip-audit --strict --desc -r requirements.txt
+      - run: pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt
 
   iac-scan:
     runs-on: ubuntu-latest
@@ -111,7 +111,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: build image
         run: |
-          docker build --build-arg APP_VERSION=ci --build-arg GIT_SHA=${{ github.sha }} -t campus-app:${{ github.sha }} .
+          docker build --build-arg REQUIREMENTS=requirements.aws-mysql.txt --build-arg APP_VERSION=ci --build-arg GIT_SHA=${{ github.sha }} -t campus-app:${{ github.sha }} .
           docker image ls campus-app:${{ github.sha }} --format 'image size: {{.Size}}'
       - name: trivy image (fails on HIGH/CRITICAL)
         run: |

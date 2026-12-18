@@ -1,10 +1,14 @@
 # syntax=docker/dockerfile:1
 # --- build stage: install dependencies into a virtualenv ---
 FROM python:3.12-slim AS build
+# requirements.txt (all drivers, local compose) or requirements.aws-mysql.txt (cloud image)
+ARG REQUIREMENTS=requirements.txt
 WORKDIR /build
 RUN python -m venv /venv
-COPY requirements.txt .
-RUN /venv/bin/pip install --no-cache-dir -r requirements.txt
+COPY requirements*.txt ./
+RUN /venv/bin/pip install --no-cache-dir -r "$REQUIREMENTS" \
+ && /venv/bin/pip uninstall -y pip \
+ && find /venv -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 # --- runtime stage: only the venv + the app, running as non-root ---
 FROM python:3.12-slim
