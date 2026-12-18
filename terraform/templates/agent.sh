@@ -12,7 +12,7 @@ REGION="${region}"
 K3S_VERSION="${k3s_version}"
 SERVER_IP="${server_private_ip}"
 TOKEN_PARAM="${token_param}"
-ECR_PROVIDER_VERSION="v1.31.0"
+ECR_PROVIDER_VERSION="v1.34.4"
 
 retry() { # retry <attempts> <cmd...>
   local n=$1; shift

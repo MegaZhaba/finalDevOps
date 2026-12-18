@@ -46,7 +46,7 @@ variable "agent_instance_type" {
 variable "k3s_version" {
   description = "Pinned k3s release (same on both nodes)."
   type        = string
-  default     = "v1.31.4+k3s1"
+  default     = "v1.34.13+k3s1"
 }
 
 variable "use_lab_instance_profile" {

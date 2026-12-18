@@ -14,7 +14,7 @@ K3S_VERSION="${k3s_version}"
 VPC_CIDR="${vpc_cidr}"
 PRIVATE_CIDR="${private_subnet_cidr}"
 TOKEN_PARAM="${token_param}"
-ECR_PROVIDER_VERSION="v1.31.0"
+ECR_PROVIDER_VERSION="v1.34.4"
 
 retry() { # retry <attempts> <cmd...>
   local n=$1; shift
@@ -97,7 +97,7 @@ retry 10 aws ssm put-parameter --region "$REGION" --name "$TOKEN_PARAM" --type S
   --value "$(cat /var/lib/rancher/k3s/server/node-token)" > /dev/null
 
 # --- 6. tools for deploys from this node (CI runner): helm, kustomize ---
-curl -sSL https://get.helm.sh/helm-v3.16.3-linux-amd64.tar.gz | tar xz -C /tmp && install /tmp/linux-amd64/helm /usr/local/bin/helm
+curl -sSL https://get.helm.sh/helm-v3.22.2-linux-amd64.tar.gz | tar xz -C /tmp && install /tmp/linux-amd64/helm /usr/local/bin/helm
 curl -sSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.5.0/kustomize_v5.5.0_linux_amd64.tar.gz" | tar xz -C /usr/local/bin kustomize
 
 systemctl start nat-masquerade.service
