@@ -1,0 +1,17 @@
+# One-off / upgrade: installs the cluster platform (External Secrets,
+# kube-prometheus-stack, Fluent Bit) on the self-hosted runner node.
+name: platform
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: [self-hosted, linux, dv-islam-uzakov-3435]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: ops/platform-install.sh

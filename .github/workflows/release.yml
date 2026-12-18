@@ -1,0 +1,66 @@
+# Release: pushing a semver tag (vX.Y.Z) promotes the already-tested image
+# of that commit to the semver tag (same digest, no rebuild), waits for a
+# manual approval on the "production" GitHub Environment, deploys it, and
+# publishes a GitHub Release with the CHANGELOG section.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  promote-image:
+    runs-on: [self-hosted, linux, dv-islam-uzakov-3435]
+    steps:
+      - uses: actions/checkout@v4
+      - name: tag the SHA image with ${{ github.ref_name }}
+        run: |
+          set -a; . ./variant.env; set +a
+          REPO="$RESOURCE_PREFIX-campus-app"
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
+          if aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "$GITHUB_REF_NAME already in ECR"; exit 0
+          fi
+          if ! aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$GITHUB_SHA" > /dev/null 2>&1; then
+            echo "no image for $GITHUB_SHA yet: building it"
+            aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+            docker build --build-arg APP_VERSION="$GITHUB_REF_NAME" --build-arg GIT_SHA="$GITHUB_SHA" -t "$REGISTRY/$REPO:$GITHUB_SHA" .
+            docker push "$REGISTRY/$REPO:$GITHUB_SHA"
+          fi
+          MANIFEST=$(aws ecr batch-get-image --repository-name "$REPO" --image-ids imageTag="$GITHUB_SHA" \
+            --query 'images[0].imageManifest' --output text)
+          aws ecr put-image --repository-name "$REPO" --image-tag "$GITHUB_REF_NAME" --image-manifest "$MANIFEST" > /dev/null
+          aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$GITHUB_REF_NAME" \
+            --query 'imageDetails[0].{tags:imageTags,digest:imageDigest}'
+
+  deploy-production:
+    needs: promote-image
+    runs-on: [self-hosted, linux, dv-islam-uzakov-3435]
+    environment:
+      name: production # Settings -> Environments: required reviewer = me
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: ops/deploy.sh "$GITHUB_REF_NAME"
+
+  github-release:
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
