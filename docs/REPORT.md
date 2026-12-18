@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Student | Islam Uzakov, `<student ID>` |
-| Repository | https://github.com/`<you>`/dv-islam-uzakov-3435-campus-platform |
+| Repository | https://github.com/MegaZhaba/finalDevOps |
 | Final commit / tag | `final` → `<commit SHA>` |
 | Track | AWS (Learner Lab) |
 | Demo video | `<link>` |

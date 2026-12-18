@@ -121,8 +121,8 @@ cd .. && ops/secrets-bootstrap.sh                        # random secrets into S
 
 # 1. self-hosted runner on the server (no AWS keys in GitHub)
 aws ssm start-session --target <server-instance-id>      # see: terraform output ssm_session_server
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/<you>/dv-islam-uzakov-3435-campus-platform/main/ops/install-runner.sh)" _ \
-  https://github.com/<you>/dv-islam-uzakov-3435-campus-platform <registration-token>
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/MegaZhaba/finalDevOps/main/ops/install-runner.sh)" _ \
+  https://github.com/MegaZhaba/finalDevOps <registration-token>
 
 # 2. platform (External Secrets, Prometheus/Grafana, Fluent Bit): Actions -> platform -> Run workflow
 # 3. app: merge to main (CD deploys :<sha>) or push a tag vX.Y.Z (release, needs approval)
