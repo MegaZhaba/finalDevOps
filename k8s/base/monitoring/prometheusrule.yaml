@@ -1,0 +1,87 @@
+# Alert rules. Thresholds come from the variant:
+#   alert_error_rate_pct = 3   -> CampusHighErrorRate
+#   alert_p95_ms         = 400 -> CampusHighLatencyP95
+# Unit tests: monitoring/tests/alerts-test.yaml (promtool, run in CI).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: campus-alerts
+spec:
+  groups:
+    - name: campus-app
+      rules:
+        - alert: CampusHighErrorRate
+          expr: |
+            100 * sum(rate(http_requests_total{job="campus-app", status=~"5.."}[5m]))
+              / sum(rate(http_requests_total{job="campus-app"}[5m])) > 3
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "5xx error rate is {{ $value | printf \"%.1f\" }}% (> 3%)"
+            description: More than 3% of requests to campus-app fail with 5xx over 5 minutes.
+            runbook: README.md#troubleshooting
+        - alert: CampusHighLatencyP95
+          expr: |
+            1000 * histogram_quantile(0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{job="campus-app", route!="/metrics"}[5m]))) > 400
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "p95 latency is {{ $value | printf \"%.0f\" }} ms (> 400 ms)"
+            description: 95th percentile request latency of campus-app is above 400 ms.
+            runbook: README.md#troubleshooting
+        - alert: CampusAppDown
+          expr: sum(up{job="campus-app"}) == 0 or absent(up{job="campus-app"})
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: No campus-app replica is being scraped.
+        - alert: CampusPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="campus"}[15m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }}/{{ $labels.container }} restarted more than twice in 15 minutes"
+    - name: mysql
+      rules:
+        - alert: MySQLDown
+          expr: max(mysql_up{job="mysql"}) == 0 or absent(mysql_up{job="mysql"})
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: MySQL is down (mysqld-exporter cannot connect or is not scraped).
+        - alert: MySQLTooManyConnections
+          expr: max(mysql_global_status_threads_connected) / max(mysql_global_variables_max_connections) * 100 > 80
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "MySQL uses {{ $value | printf \"%.0f\" }}% of max_connections"
+        - alert: MySQLBackupMissing
+          expr: time() - max(kube_cronjob_status_last_successful_time{namespace="campus", cronjob="mysql-backup"}) > 26 * 3600
+          labels:
+            severity: warning
+          annotations:
+            summary: No successful MySQL backup in the last 26 hours.
+    - name: nodes
+      rules:
+        - alert: NodeDiskAlmostFull
+          expr: |
+            100 * node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"}
+              / node_filesystem_size_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} < 15
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.instance }}: root disk has less than 15% free"
+        - alert: NodeMemoryHigh
+          expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.instance }}: memory usage above 90%"

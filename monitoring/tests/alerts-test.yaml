@@ -1,0 +1,83 @@
+# promtool unit tests for k8s/base/monitoring/prometheusrule.yaml.
+# CI extracts .spec of the PrometheusRule into campus-alerts.rules.yaml first:
+#   yq '.spec' k8s/base/monitoring/prometheusrule.yaml > monitoring/tests/campus-alerts.rules.yaml
+#   promtool test rules monitoring/tests/alerts-test.yaml
+rule_files:
+  - campus-alerts.rules.yaml
+evaluation_interval: 1m
+
+tests:
+  - name: 5% errors fire CampusHighErrorRate (threshold 3%)
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="campus-app", route="/api/items", method="GET", status="200"}'
+        values: "0+95x20"
+      - series: 'http_requests_total{job="campus-app", route="/api/items", method="GET", status="500"}'
+        values: "0+5x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CampusHighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "5xx error rate is 5.0% (> 3%)"
+              description: More than 3% of requests to campus-app fail with 5xx over 5 minutes.
+              runbook: README.md#troubleshooting
+
+  - name: 2% errors stay quiet
+    interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="campus-app", route="/api/items", method="GET", status="200"}'
+        values: "0+98x20"
+      - series: 'http_requests_total{job="campus-app", route="/api/items", method="GET", status="500"}'
+        values: "0+2x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CampusHighErrorRate
+        exp_alerts: []
+
+  - name: p95 of 475 ms fires CampusHighLatencyP95 (threshold 400 ms)
+    interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="campus-app", route="/api/items", method="GET", le="0.25"}'
+        values: "0+50x20"
+      - series: 'http_request_duration_seconds_bucket{job="campus-app", route="/api/items", method="GET", le="0.5"}'
+        values: "0+100x20"
+      - series: 'http_request_duration_seconds_bucket{job="campus-app", route="/api/items", method="GET", le="+Inf"}'
+        values: "0+100x20"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: CampusHighLatencyP95
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: "p95 latency is 475 ms (> 400 ms)"
+              description: 95th percentile request latency of campus-app is above 400 ms.
+              runbook: README.md#troubleshooting
+
+  - name: p95 of 237 ms stays quiet
+    interval: 1m
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{job="campus-app", route="/api/items", method="GET", le="0.25"}'
+        values: "0+100x20"
+      - series: 'http_request_duration_seconds_bucket{job="campus-app", route="/api/items", method="GET", le="0.5"}'
+        values: "0+100x20"
+      - series: 'http_request_duration_seconds_bucket{job="campus-app", route="/api/items", method="GET", le="+Inf"}'
+        values: "0+100x20"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: CampusHighLatencyP95
+        exp_alerts: []
+
+  - name: MySQL down fires MySQLDown
+    interval: 1m
+    input_series:
+      - series: 'mysql_up{job="mysql", instance="10.42.1.5:9104"}'
+        values: "1 1 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: MySQLDown
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: MySQL is down (mysqld-exporter cannot connect or is not scraped).
