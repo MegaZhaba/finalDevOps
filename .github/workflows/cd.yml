@@ -1,0 +1,53 @@
+# CD: every merge to main that passed CI is built, pushed to ECR with its
+# git SHA as the tag, and deployed to the cluster.
+# Runs on the self-hosted runner on the k3s server: AWS access comes from the
+# node's instance role, so there are no cloud keys in GitHub at all.
+name: cd
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build-push-deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: [self-hosted, linux, dv-islam-uzakov-3435]
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: ECR login (instance role)
+        run: |
+          set -a; . ./variant.env; set +a
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          REGISTRY="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
+          echo "IMAGE=$REGISTRY/$RESOURCE_PREFIX-campus-app" >> "$GITHUB_ENV"
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+      - name: build and push :${{ env.SHA }}
+        run: |
+          if docker manifest inspect "$IMAGE:$SHA" > /dev/null 2>&1; then
+            echo "image $IMAGE:$SHA already exists (ECR tags are immutable)"
+          else
+            docker build --build-arg APP_VERSION="$SHA" --build-arg GIT_SHA="$SHA" -t "$IMAGE:$SHA" .
+            docker push "$IMAGE:$SHA"
+          fi
+          docker image ls "$IMAGE:$SHA" --format 'image size: {{.Size}}'
+      - name: deploy
+        run: ops/deploy.sh "$SHA"
+      - name: clean up local images
+        if: always()
+        run: docker image prune -af --filter "until=72h" > /dev/null

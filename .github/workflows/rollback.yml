@@ -1,0 +1,38 @@
+# Rollback in one workflow run (Actions -> rollback -> Run workflow):
+#   empty tag  -> kubectl rollout undo (previous revision)
+#   tag v1.1.0 -> redeploy that known-good image
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to roll back to (empty = previous revision)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: [self-hosted, linux, dv-islam-uzakov-3435]
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: roll back
+        env:
+          TAG: ${{ inputs.tag }} # passed via env, never interpolated into the script
+        run: |
+          if [ -n "$TAG" ]; then
+            [[ "$TAG" =~ ^(v[0-9]+\.[0-9]+\.[0-9]+|[0-9a-f]{40})$ ]] || { echo "invalid tag: $TAG"; exit 2; }
+            ops/rollback.sh "$TAG"
+          else
+            ops/rollback.sh
+          fi
