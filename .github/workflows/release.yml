@@ -32,7 +32,7 @@ jobs:
           if ! aws ecr describe-images --repository-name "$REPO" --image-ids imageTag="$GITHUB_SHA" > /dev/null 2>&1; then
             echo "no image for $GITHUB_SHA yet: building it"
             aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
-            docker build --build-arg APP_VERSION="$GITHUB_REF_NAME" --build-arg GIT_SHA="$GITHUB_SHA" -t "$REGISTRY/$REPO:$GITHUB_SHA" .
+            docker build --build-arg REQUIREMENTS=requirements.aws-mysql.txt --build-arg APP_VERSION="$GITHUB_REF_NAME" --build-arg GIT_SHA="$GITHUB_SHA" -t "$REGISTRY/$REPO:$GITHUB_SHA" .
             docker push "$REGISTRY/$REPO:$GITHUB_SHA"
           fi
           MANIFEST=$(aws ecr batch-get-image --repository-name "$REPO" --image-ids imageTag="$GITHUB_SHA" \
