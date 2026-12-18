@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # --- build stage: install dependencies into a virtualenv ---
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 # requirements.txt (all drivers, local compose) or requirements.aws-mysql.txt (cloud image)
 ARG REQUIREMENTS=requirements.txt
 WORKDIR /build
@@ -11,7 +11,7 @@ RUN /venv/bin/pip install --no-cache-dir -r "$REQUIREMENTS" \
  && find /venv -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 # --- runtime stage: only the venv + the app, running as non-root ---
-FROM python:3.12-slim
+FROM python:3.15-slim
 ARG APP_VERSION=dev
 ARG GIT_SHA=unknown
 LABEL org.opencontainers.image.title="robotics-parts-inventory" \
