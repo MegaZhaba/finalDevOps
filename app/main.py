@@ -26,8 +26,12 @@ HOSTNAME = socket.gethostname()
 
 
 class ItemIn(BaseModel):
+    """A robotics part: e.g. title="NEMA 17 stepper motor", part_number="MOT-NEMA17-42", quantity=12."""
+
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=5000)
+    part_number: str = Field(default="", max_length=64)
+    quantity: int = Field(default=0, ge=0)
 
 
 class ItemOut(ItemIn):
@@ -45,6 +49,8 @@ def to_out(item: Item) -> ItemOut:
         id=item.id,
         title=item.title,
         description=item.description,
+        part_number=item.part_number,
+        quantity=item.quantity,
         created_at=item.created_at.isoformat(),
         attachment_name=item.attachment_name,
     )
@@ -122,6 +128,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "db_engine": settings.db_engine,
             "storage_backend": settings.storage_backend,
             "analytics": app.state.analytics.enabled,
+            "password_policy": {
+                "min_length": settings.password_min_length,
+                "require_symbol": settings.password_require_symbol,
+            },
         }
 
     @app.get("/healthz")
@@ -151,7 +161,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/items", response_model=ItemOut, status_code=201)
     def create_item(body: ItemIn):
         with db.session() as s:
-            item = Item(title=body.title, description=body.description)
+            item = Item(**body.model_dump())
             s.add(item)
             s.commit()
             app.state.analytics.record("create", item.id)
@@ -172,7 +182,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def update_item(item_id: int, body: ItemIn):
         with db.session() as s:
             item = get_or_404(s, item_id)
-            item.title, item.description = body.title, body.description
+            for field, value in body.model_dump().items():
+                setattr(item, field, value)
             s.commit()
             app.state.analytics.record("update", item.id)
             return to_out(item)
@@ -212,7 +223,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/admin/check-password")
     def password_policy(body: PasswordIn):
-        return check_password(body.password, settings.password_min_length)
+        return check_password(body.password, settings.password_min_length, settings.password_require_symbol)
 
     return app
 

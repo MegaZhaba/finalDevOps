@@ -86,3 +86,29 @@ def test_secrets_from_files(tmp_path, monkeypatch):
     assert s.secret_key == GOOD_KEY
     assert s.db_url == "postgresql+psycopg://app_rw:p%40ss%2Fword@db:5432/campus"
     assert s.db_engine == "postgresql"
+
+
+def test_robotics_part_fields(client):
+    r = client.post("/api/items", json={"title": "NEMA 17 stepper", "part_number": "MOT-NEMA17-42", "quantity": 12})
+    assert r.status_code == 201
+    part = r.json()
+    assert part["part_number"] == "MOT-NEMA17-42" and part["quantity"] == 12
+    r = client.put(f"/api/items/{part['id']}", json={"title": "NEMA 17 stepper", "quantity": 10})
+    assert r.json()["quantity"] == 10
+    assert client.post("/api/items", json={"title": "bad", "quantity": -1}).status_code == 422
+
+
+def test_password_policy_from_variant(tmp_path, monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", GOOD_KEY)
+    monkeypatch.setenv("DB_URL", "sqlite://")
+    monkeypatch.setenv("BUCKET", str(tmp_path))
+    monkeypatch.setenv("PASSWORD_MIN_LENGTH", "14")
+    monkeypatch.setenv("PASSWORD_REQUIRE_SYMBOL", "yes")
+    with TestClient(create_app()) as c:
+        assert c.post("/api/admin/check-password", json={"password": "Robot!Arm2026"}).json()["ok"] is False  # 13 chars
+        assert (
+            c.post("/api/admin/check-password", json={"password": "RobotArmServo2026"}).json()["ok"] is False
+        )  # no symbol
+        assert c.post("/api/admin/check-password", json={"password": "Robot!ArmServo26"}).json()["ok"] is True
+        assert c.get("/info").json()["password_policy"] == {"min_length": 14, "require_symbol": True}
+    assert check_password("RobotArmServo2026", 14, require_symbol=False)["ok"] is True
