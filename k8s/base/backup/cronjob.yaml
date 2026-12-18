@@ -1,0 +1,94 @@
+# Variant backup_cron_utc = "57 1 * * *" (01:57 UTC daily).
+# Retention (variant backup_retention_days = 30) is the S3 lifecycle rule
+# in terraform/s3.tf, so old backups expire even if this job breaks.
+#
+# Two containers, no custom image: the init container (mysql image) makes
+# the dump, the main container (aws-cli image) uploads it with the node's
+# instance role. Both run ops/backup.sh.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mysql-backup
+spec:
+  schedule: "57 1 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app: mysql-backup
+            app.kubernetes.io/name: mysql-backup
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: dump
+              image: mysql:8.4.13
+              command: ["bash", "/ops/backup.sh", "dump", "/backup"]
+              env:
+                - name: MYSQL_HOST
+                  value: mysql.campus.svc.cluster.local
+                - name: MYSQL_USER
+                  value: admin
+                - name: MYSQL_PASSWORD_FILE
+                  value: /run/secrets/mysql/admin-password
+              volumeMounts:
+                - { name: backup, mountPath: /backup }
+                - { name: ops, mountPath: /ops, readOnly: true }
+                - { name: secrets, mountPath: /run/secrets/mysql, readOnly: true }
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          containers:
+            - name: upload
+              image: amazon/aws-cli:2.44.3
+              command: ["bash", "/ops/backup.sh", "upload", "/backup"]
+              env:
+                - name: BACKUP_BUCKET
+                  value: dv-islam-uzakov-3435-backups
+                - name: AWS_REGION
+                  value: us-east-1
+                - name: HOME
+                  value: /tmp
+              volumeMounts:
+                - { name: backup, mountPath: /backup }
+                - { name: ops, mountPath: /ops, readOnly: true }
+                - { name: tmp, mountPath: /tmp }
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+          volumes:
+            - name: backup
+              emptyDir: { sizeLimit: 1Gi }
+            - name: tmp
+              emptyDir: {}
+            - name: ops
+              configMap:
+                name: ops-scripts
+            - name: secrets
+              secret:
+                secretName: mysql-secrets
+                items:
+                  - { key: admin-password, path: admin-password }
