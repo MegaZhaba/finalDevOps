@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: campus-app
+      app.kubernetes.io/part-of: robotics-parts-inventory
+    includeSelectors: false
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - pdb.yaml
+configMapGenerator:
+  - name: campus-app-config
+    literals:
+      - APP_NAME=Robotics Parts Inventory
+      - APP_OWNER=Islam Uzakov
+      - STORAGE_BACKEND=s3
+      - BUCKET=dv-islam-uzakov-3435-files
+      - AWS_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=json
+      - PASSWORD_MIN_LENGTH=14
+      - PASSWORD_REQUIRE_SYMBOL=yes

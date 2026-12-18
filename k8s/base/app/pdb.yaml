@@ -1,0 +1,10 @@
+# `kubectl drain` (node failure drill) may evict only one replica at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: campus-app
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: campus-app
