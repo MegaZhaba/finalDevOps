@@ -19,7 +19,7 @@ jobs:
   promote-image:
     runs-on: [self-hosted, linux, dv-islam-uzakov-3435]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: tag the SHA image with ${{ github.ref_name }}
         run: |
           set -a; . ./variant.env; set +a
@@ -48,14 +48,14 @@ jobs:
       name: production # Settings -> Environments: required reviewer = me
       url: ${{ vars.APP_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: ops/deploy.sh "$GITHUB_REF_NAME"
 
   github-release:
     needs: deploy-production
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: release notes from CHANGELOG.md
         run: |
           version="${GITHUB_REF_NAME#v}"
