@@ -8,20 +8,28 @@ locals {
   }
 }
 
+# The buckets are created through Cloud Control (awscc) instead of aws_s3_bucket:
+# the AWS Academy Learner Lab SCP denies s3:GetBucketObjectLockConfiguration, and
+# every hashicorp/aws version (4.x, 5.x, 6.x tested) reads it on refresh, so
+# aws_s3_bucket fails with AccessDenied. Encryption, versioning, public access
+# block, ownership and lifecycle stay in the aws_s3_bucket_* resources below.
+# No force_destroy in awscc: empty the buckets before destroy (docs/COST.md).
 #trivy:ignore:AVD-AWS-0089 access logging would need a third bucket; CloudTrail covers API access in this project
-resource "aws_s3_bucket" "backups" {
-  bucket        = local.buckets.backups
-  force_destroy = true # teardown proof: terraform destroy removes it
+resource "awscc_s3_bucket" "backups" {
+  bucket_name = local.buckets.backups
+  tags        = local.bucket_tags
 }
 
 #trivy:ignore:AVD-AWS-0089 access logging would need a third bucket; CloudTrail covers API access in this project
-resource "aws_s3_bucket" "files" {
-  bucket        = local.buckets.files
-  force_destroy = true
+resource "awscc_s3_bucket" "files" {
+  bucket_name = local.buckets.files
+  tags        = local.bucket_tags
 }
 
 locals {
-  bucket_ids = { backups = aws_s3_bucket.backups.id, files = aws_s3_bucket.files.id }
+  bucket_tags = [for k, v in { Project = "css4003-final", Owner = var.prefix, Managed = "terraform" } : { key = k, value = v }]
+  bucket_ids  = { backups = awscc_s3_bucket.backups.bucket_name, files = awscc_s3_bucket.files.bucket_name }
+  bucket_arns = [awscc_s3_bucket.backups.arn, awscc_s3_bucket.files.arn]
 }
 
 resource "aws_s3_bucket_public_access_block" "all" {
@@ -62,7 +70,7 @@ resource "aws_s3_bucket_ownership_controls" "all" {
 
 # Variant backup_retention_days = 30: backups older than that are deleted.
 resource "aws_s3_bucket_lifecycle_configuration" "backups" {
-  bucket = aws_s3_bucket.backups.id
+  bucket = local.bucket_ids.backups
 
   rule {
     id     = "expire-mysql-backups-after-${var.backup_retention_days}-days"
@@ -83,7 +91,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "backups" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "files" {
-  bucket = aws_s3_bucket.files.id
+  bucket = local.bucket_ids.files
   rule {
     id     = "cleanup-old-versions"
     status = "Enabled"

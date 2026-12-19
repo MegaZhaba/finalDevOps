@@ -22,7 +22,14 @@ What was avoided on purpose (see ADRs): NAT Gateway (~$33/month), EKS control pl
 ## Teardown
 
 ```bash
-terraform -chdir=terraform destroy        # VMs, EIP, EBS, VPC, ECR (force_delete), S3 (force_destroy), SSM, logs
+# S3 buckets are awscc_s3_bucket (Learner Lab SCP, see terraform/s3.tf): no force_destroy,
+# so delete every object version first
+for b in dv-islam-uzakov-3435-backups dv-islam-uzakov-3435-files; do
+  aws s3api list-object-versions --bucket "$b" --output json \
+    --query '{Objects: [Versions, DeleteMarkers][][].{Key: Key, VersionId: VersionId}}' > /tmp/v.json
+  jq -e '.Objects | length > 0' /tmp/v.json > /dev/null && aws s3api delete-objects --bucket "$b" --delete file:///tmp/v.json
+done
+terraform -chdir=terraform destroy        # VMs, EIP, EBS, VPC, ECR (force_delete), S3, SSM, logs
 aws ec2 describe-volumes --filters Name=tag:Owner,Values=dv-islam-uzakov-3435 --query 'Volumes[].VolumeId'
 aws ec2 describe-addresses --query 'Addresses[?AssociationId==null].PublicIp'   # no leftover IPs
 ```
