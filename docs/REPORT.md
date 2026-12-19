@@ -183,5 +183,5 @@ instance role, so there are no cloud keys anywhere.
 
 ## 16. Reflection
 
-- Hardest: `<e.g. keeping the database private while the node still needs internet → NAT instance; keyless CI under Learner Lab → self-hosted runner>`
-- Next with more time: `<HA k3s (3 servers), Argo CD, cert-manager + Let's Encrypt, PITR with binlogs, per-pod IAM>`
+- **Hardest:** Making the platform survive a node failure on small Learner Lab VMs. The first drain lost 24% of requests because Traefik had a single replica. The second hung the 2 GB agent: all pods moved there, and it had no swap or kubelet memory reservation. We also found that a security group blocked Prometheus from scraping the agent’s node-exporter. Adding Traefik replicas, reserving memory for kubelet, and fixing the security group brought errors down to 2.3% and stopped the agent from hanging. **Lesson:** test failure modes and monitoring, not just the happy path.
+- **Next with more time:** I’d investigate the remaining 2.3% of errors during the drain, including timing requests and adding a second CoreDNS replica. I’d also try a larger agent or a three-node setup, make k3s highly available, and add cert-manager with Let’s Encrypt and point-in-time database recovery using binlogs.
