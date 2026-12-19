@@ -28,6 +28,9 @@ install -o "$user" -g "$user" -m 0600 /etc/rancher/k3s/k3s.yaml "/home/$user/.ku
 
 mkdir -p "$dir"
 curl -sSL "https://github.com/actions/runner/releases/download/v$version/actions-runner-linux-x64-$version.tar.gz" | tar xz -C "$dir"
+# k3s's kubectl reads /etc/rancher/k3s/k3s.yaml (root-only) unless KUBECONFIG is set;
+# the runner service loads $dir/.env into every job.
+grep -q '^KUBECONFIG=' "$dir/.env" 2> /dev/null || echo "KUBECONFIG=/home/$user/.kube/config" >> "$dir/.env"
 chown -R "$user:$user" "$dir"
 sudo -u "$user" "$dir/config.sh" --unattended --replace \
   --url "$repo_url" --token "$token" --name "$(hostname)-runner" --labels "$labels" --work _work
