@@ -47,7 +47,7 @@ instance role, so there are no cloud keys anywhere.
 ## 2. Linux operations
 
 - Scripts: [ops/backup.sh](../ops/backup.sh), [ops/restore.sh](../ops/restore.sh), [ops/healthcheck.sh](../ops/healthcheck.sh) — `set -euo pipefail`, usage, exit codes 0/1/2.
-- Schedule `57 1 * * *`: [cronjob.yaml](../k8s/base/backup/cronjob.yaml); manual run `kubectl create job --from=cronjob/mysql-backup` → `upload ok: s3://dv-islam-uzakov-3435-backups/mysql/campus-20261219T004409Z.sql.gz` ([backup-restore](evidence/backup-restore.txt)); scheduled runs: none yet (cluster created 2026-12-19 00:00 UTC, first schedule 01:57 UTC)
+- Schedule `57 1 * * *`: [cronjob.yaml](../k8s/base/backup/cronjob.yaml); manual run `kubectl create job --from=cronjob/mysql-backup` → `upload ok: s3://dv-islam-uzakov-3435-backups/mysql/campus-<UTC>.sql.gz` ([backup-restore](evidence/backup-restore.txt)); scheduled runs: none yet (cluster created 2026-12-19 00:00 UTC, first schedule 01:57 UTC)
 - VM bootstrap: [templates/server.sh](../terraform/templates/server.sh), [templates/agent.sh](../terraform/templates/agent.sh) (user data)
 - Evidence: [ops/healthcheck.sh $APP --k8s](evidence/healthcheck-k8s.txt) → 8/8 OK (healthz, readyz, version, nodes, rollout 2/2, mysql-0, 2 ExternalSecrets synced); [tail /var/log/bootstrap.log](evidence/bootstrap-log-and-nodes.txt) → `== bootstrap done 2026-12-19T00:01:11Z`
 - Troubleshooting section: [README#troubleshooting](../README.md#troubleshooting)
@@ -93,7 +93,7 @@ instance role, so there are no cloud keys anywhere.
   - run 1 ([output](evidence/node-drain-run1.txt)): `non-2xx: 530` of 2205 — the single k3s Traefik replica was evicted; fixed by [#37](https://github.com/MegaZhaba/finalDevOps/pull/37) (2 replicas, PDB, anti-affinity).
   - run 2 after #37 ([output](evidence/node-drain-run2.txt)): `non-2xx: 268` of 755, and a few minutes later the agent went **NotReady** and had to be rebooted. Cause: right after the HPA test 6 app replicas plus Traefik, CoreDNS, ESO and metrics-server moved onto the 2 GB t3.small (no swap, already 1.39 GiB used), memory ran out, kubelet stopped reporting. Data survived the reboot (3 rows before = after).
   - Open: kubelet memory reservation (`system-reserved` / `eviction-hard`) on both nodes, or a larger agent; run the drill with the HPA at its minimum. `<re-run after the fix>`
-- Rolling update with zero errors: `rollout restart` under load → `requests: 6845, HTTP 200: 6845, non-2xx: 0` ([run 1](evidence/rolling-update-zero-errors-run1.txt)) and `1329 / non-2xx: 0` from the laptop ([run 2](evidence/rolling-update-zero-errors.txt)); [rollout history](evidence/k8s-workloads.txt) shows one revision per deploy (`deploy <sha> by MegaZhaba`, `deploy v1.0.0`)
+- Rolling update with zero errors: `rollout restart` under load → `requests: 6845, HTTP 200: 6845, non-2xx: 0` ([run 1](evidence/rolling-update-zero-errors-run1.txt)) and `1326 / non-2xx: 0` with load from the laptop ([run 3, in the video](evidence/rolling-update-zero-errors.txt)); [rollout history](evidence/k8s-workloads.txt) shows one revision per deploy (`deploy <sha> by MegaZhaba`, `deploy v1.0.0`)
 - Rollback ([output](evidence/rollback.txt)): `ops/rollback.sh v1.0.0` → image `8698dd9…` → `v1.0.0`; `ops/rollback.sh` (previous revision) → back to `8698dd9…`; Actions **rollback** with tag `v1.0.0`: [run](https://github.com/MegaZhaba/finalDevOps/actions/runs/50425647884) (approved on `production`)
 
 ## 7. Database: roles, policy, backups
@@ -102,15 +102,15 @@ instance role, so there are no cloud keys anywhere.
 - Roles and grants: [01-roles.sh](../k8s/base/mysql/01-roles.sh) + [ops/db-prove-privileges.sh](evidence/db-privileges.txt): `app_ro INSERT` → ERROR 1142, `app_rw DROP TABLE` / `CREATE TABLE` → ERROR 1142, `app_rw INSERT/DELETE` work
 - Password policy in DB ([same output](evidence/db-privileges.txt)): `validate_password.length 14`, `special_char_count 1`, `mixed_case_count 1`, `number_count 1`, `policy MEDIUM`; weak password → `ERROR 1819 (HY000) … does not satisfy the current policy requirements`
 - Policy via `/api/admin/check-password`: [password-policy job, CI on main 8698dd9](https://github.com/MegaZhaba/finalDevOps/actions/runs/50421707455/job/155573362008) — pass
-- Backups in S3 ([output](evidence/backup-restore.txt)): `aws s3 ls …/mysql/` → `campus-20261219T004409Z.sql.gz`; retention 30 days: lifecycle rule `expire-mysql-backups-after-30-days` on prefix `mysql/` ([get-bucket-lifecycle-configuration](evidence/s3-security-and-lifecycle.json))
-- Restore test ([output](evidence/backup-restore.txt)): 3 rows → backup → all deleted through the API (0) → `ops/restore.sh latest -y` → `restore ok: campus.items has 3 rows` → API returns 3
+- Backups in S3 ([output](evidence/backup-restore.txt)): `aws s3 ls …/mysql/` lists the `campus-<UTC>.sql.gz` dumps; retention 30 days: lifecycle rule `expire-mysql-backups-after-30-days` on prefix `mysql/` ([get-bucket-lifecycle-configuration](evidence/s3-security-and-lifecycle.json))
+- Restore test ([output](evidence/backup-restore.txt)): 7 rows → backup → all deleted through the API (0) → `ops/restore.sh latest -y` → `restore ok: campus.items has 7 rows` → API returns the same 7 part numbers
 - ClickHouse: not required by the variant.
 
 ## 8. Secret management
 
 - Where: SSM Parameter Store `/dv-islam-uzakov-3435/*` (SecureString): [8 parameter names, no values](evidence/ssm-parameter-names.txt); values generated by [ops/secrets-bootstrap.sh](evidence/secrets-bootstrap.txt), never printed
 - How they reach pods: External Secrets ([externalsecrets.yaml](../k8s/base/secrets/externalsecrets.yaml)): [kubectl get externalsecret,clustersecretstore -A](evidence/k8s-workloads.txt) → `campus-app-secrets`, `mysql-secrets` `SecretSynced True` from `ClusterSecretStore aws-ssm`
-- Rotation ([output](evidence/rotation.txt)): `ops/rotate-secret.sh app_rw` (dual password → SSM → ESO force sync → rollout → old password discarded) under load → `requests: 8981, non-2xx: 0`
+- Rotation ([output](evidence/rotation.txt)): `ops/rotate-secret.sh app_rw` (dual password → SSM → ESO force sync → rollout → old password discarded) under load → `requests: 2019, non-2xx: 0` (load from the laptop; 8981 / 0 in an earlier run)
 - Nothing in git/images: [gitleaks job](https://github.com/MegaZhaba/finalDevOps/actions/runs/50421707455/job/155573362112) pass; `docker history --no-trunc <image> | grep -ciE 'secret|password|aws_access|token'` → `0` ([evidence](evidence/image-and-prometheus.txt))
 
 ## 9. Security checks (CI gates)
@@ -131,12 +131,12 @@ instance role, so there are no cloud keys anywhere.
 - Prometheus targets ([API output](evidence/image-and-prometheus.txt)): campus-app 2/2, mysql 1/1, kube-state-metrics 1/1, kubelet 6/6, apiserver, coredns, alertmanager, operator all up; node-exporter was **1/2** (agent blocked by its SG) → **2/2** after [#38](https://github.com/MegaZhaba/finalDevOps/pull/38)
 - Dashboard JSON: [monitoring/grafana/campus-platform.json](../monitoring/grafana/campus-platform.json) `<screenshot>`
 - Alert rules: [prometheusrule.yaml](../k8s/base/monitoring/prometheusrule.yaml) (3 % errors, 400 ms p95, + 7 more), unit-tested by [alerts-test.yaml](../monitoring/tests/alerts-test.yaml)
-- Fired on purpose ([output](evidence/alert-mysqldown.txt)): `kubectl -n campus scale sts/mysql --replicas=0` → `MySQLDown pending` at +20 s … **`MySQLDown firing` at +80 s** (Prometheus API) → scaled back to 1
+- Fired on purpose ([output](evidence/alert-mysqldown.txt)): `kubectl -n campus scale sts/mysql --replicas=0` → `MySQLDown pending` … **`MySQLDown firing` at +140 s** (Prometheus API; +80 s in an earlier run) → scaled back to 1
 
 ## 11. Logging
 
 - Fluent Bit → CloudWatch Logs `/dv-islam-uzakov-3435/k8s/pods`, retention **14 days** (why: [ADR 0005](adr/0005-logging-fluent-bit-cloudwatch.md))
-- Query tracing one request_id ([output](evidence/trace-request.txt)): `X-Request-ID: trace-1797643746` → Logs Insights on `/dv-islam-uzakov-3435/k8s/pods` returns `POST /api/items 201 15.2 ms` and `GET /api/items 200 3.7 ms`, both from pod `campus-app-7cbb658695-dz4m2` (`<run again for lines from both pods>`)
+- Query tracing one request_id ([output](evidence/trace-request.txt)): `X-Request-ID: trace-1797645036` → Logs Insights on `/dv-islam-uzakov-3435/k8s/pods` returns `POST /api/items 201 9.2 ms` from pod `campus-app-7b8d896fc-sggjh` and `GET /api/items 200 2.6 ms` from pod `campus-app-7b8d896fc-c5lq9` — same request_id, both app pods
 
 ## 12. CI/CD
 

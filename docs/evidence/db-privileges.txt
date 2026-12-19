@@ -1,5 +1,7 @@
 
-══════ 11. DB least privilege + password policy ══════
+══════ 11. Database least privilege + password policy ══════
+[k3s server via SSM] db
+
 $ ops/db-prove-privileges.sh
 PASS  app_ro INSERT -> denied: ERROR 1142 (42000) at line 1: INSERT command denied to user 'app_ro'@'127.0.0.1' for table 'items'
 PASS  app_rw DROP TABLE -> denied: ERROR 1142 (42000) at line 1: DROP command denied to user 'app_rw'@'127.0.0.1' for table 'items'
@@ -23,4 +25,6 @@ GRANT USAGE ON *.* TO `app_rw`@`%`
 GRANT SELECT, INSERT, UPDATE, DELETE ON `campus`.* TO `app_rw`@`%`
 GRANT USAGE ON *.* TO `app_ro`@`%`
 GRANT SELECT ON `campus`.* TO `app_ro`@`%`
+
+
 

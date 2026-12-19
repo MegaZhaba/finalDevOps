@@ -17,6 +17,6 @@ deployment "campus-app" successfully rolled out
 waiting for load.sh...
 load.sh result:
 load: http://app.54.146.85.93.nip.io/api/items for 60s with 10 workers
-requests:     1329 (22/s)
-  HTTP 200: 1329
+requests:     1326 (22/s)
+  HTTP 200: 1326
 non-2xx: 0
