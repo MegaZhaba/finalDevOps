@@ -37,11 +37,11 @@ output "ecr_repository_url" {
 }
 
 output "backups_bucket" {
-  value = aws_s3_bucket.backups.id
+  value = local.bucket_ids.backups
 }
 
 output "files_bucket" {
-  value = aws_s3_bucket.files.id
+  value = local.bucket_ids.files
 }
 
 output "ssm_prefix" {
