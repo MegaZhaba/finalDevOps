@@ -5,9 +5,17 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.80"
     }
+    awscc = {
+      source  = "hashicorp/awscc"
+      version = "~> 1.0"
+    }
   }
   # State stays OUT of git (.gitignore). Optional remote state: copy
   # backend.tf.example to backend.tf (see docs/adr/0005-terraform-state.md).
+}
+
+provider "awscc" {
+  region = var.region
 }
 
 provider "aws" {
