@@ -1,0 +1,14 @@
+OK    GET /healthz -> 200
+OK    GET /readyz -> 200
+OK    version v1.0.0 (58e8a19) on campus-app-7bb8b76c99-zvt72
+OK    all nodes Ready
+OK    deployment campus-app: 2/2 ready
+OK    mysql-0 answers
+OK    externalsecret campus-app-secrets synced
+OK    externalsecret mysql-secrets synced
+EXIT=0
+	fatal: detected dubious ownership in repository at '/opt/actions-runner/_work/finalDevOps/finalDevOps'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /opt/actions-runner/_work/finalDevOps/finalDevOps
+

@@ -1,0 +1,16 @@
+
+══════ 15. No cloud keys on the node ══════
+$ aws sts get-caller-identity
+{
+    "UserId": "AROAXLRMUX23VVR2ZQYY5:i-0e0061af3159a3b9c",
+    "Account": "505826033335",
+    "Arn": "arn:aws:sts::505826033335:assumed-role/LabRole/i-0e0061af3159a3b9c"
+}
+$ ls -la ~/.aws
+total 12
+drwxr-xr-x 3 runner runner 4096 Dec 19 00:08 .
+drwxr-x--- 6 runner runner 4096 Dec 19 00:28 ..
+drwxr-xr-x 3 runner runner 4096 Dec 19 00:08 cli
+$ kubectl get secret -A -o json | jq -r '.items[] | select(.data // {} | keys[] | test("(?i)aws_access|aws_secret")) | .metadata.namespace + "/" + .metadata.name' | sort -u | grep . || echo 'no AWS keys in any Kubernetes Secret'
+no AWS keys in any Kubernetes Secret
+

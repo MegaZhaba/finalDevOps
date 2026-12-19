@@ -1,0 +1,22 @@
+
+══════ 4. Zero-error rolling update (load from this laptop during rollout restart) ══════
+[k3s server via SSM] restart
+
+$ kubectl -n campus rollout restart deploy/campus-app
+deployment.apps/campus-app restarted
+$ kubectl -n campus rollout status deploy/campus-app --timeout=180s
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "campus-app" rollout to finish: 1 old replicas are pending termination...
+deployment "campus-app" successfully rolled out
+
+
+
+waiting for load.sh...
+load.sh result:
+load: http://app.54.146.85.93.nip.io/api/items for 60s with 10 workers
+requests:     1329 (22/s)
+  HTTP 200: 1329
+non-2xx: 0

@@ -1,0 +1,26 @@
+
+══════ 11. DB least privilege + password policy ══════
+$ ops/db-prove-privileges.sh
+PASS  app_ro INSERT -> denied: ERROR 1142 (42000) at line 1: INSERT command denied to user 'app_ro'@'127.0.0.1' for table 'items'
+PASS  app_rw DROP TABLE -> denied: ERROR 1142 (42000) at line 1: DROP command denied to user 'app_rw'@'127.0.0.1' for table 'items'
+PASS  app_rw CREATE TABLE -> denied: ERROR 1142 (42000) at line 1: CREATE command denied to user 'app_rw'@'127.0.0.1' for table 'hack'
+PASS  app_rw INSERT/DELETE work
+PASS  weak password rejected by the server: ERROR 1819 (HY000) at line 1: Your password does not satisfy the current policy requirements
+--- policy variables
+Variable_name	Value
+validate_password.changed_characters_percentage	0
+validate_password.check_user_name	ON
+validate_password.dictionary_file	
+validate_password.length	14
+validate_password.mixed_case_count	1
+validate_password.number_count	1
+validate_password.policy	MEDIUM
+validate_password.special_char_count	1
+--- grants
+GRANT USAGE ON *.* TO `admin`@`%`
+GRANT ALL PRIVILEGES ON `campus`.* TO `admin`@`%`
+GRANT USAGE ON *.* TO `app_rw`@`%`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `campus`.* TO `app_rw`@`%`
+GRANT USAGE ON *.* TO `app_ro`@`%`
+GRANT SELECT ON `campus`.* TO `app_ro`@`%`
+

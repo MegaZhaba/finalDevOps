@@ -1,0 +1,70 @@
+$ kubectl get nodes -o wide -L role
+NAME                          STATUS   ROLES           AGE   VERSION         INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION   CONTAINER-RUNTIME          ROLE
+dv-islam-uzakov-3435-agent    Ready    <none>          21m   v1.34.13+k3s1   10.31.2.159   <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws   containerd://2.2.10-k3s1   db
+dv-islam-uzakov-3435-server   Ready    control-plane   22m   v1.34.13+k3s1   10.31.1.125   <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws   containerd://2.2.10-k3s1   server
+
+$ kubectl get deploy,sts,svc,ingress,hpa,pvc,cronjob -n campus
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/campus-app   2/2     2            2           7m9s
+
+NAME                     READY   AGE
+statefulset.apps/mysql   1/1     7m9s
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE
+service/campus-app       ClusterIP   10.43.14.102   <none>        80/TCP              7m9s
+service/mysql            ClusterIP   10.43.47.1     <none>        3306/TCP,9104/TCP   7m9s
+service/mysql-headless   ClusterIP   None           <none>        3306/TCP            7m9s
+
+NAME                                   CLASS     HOSTS   ADDRESS                   PORTS   AGE
+ingress.networking.k8s.io/campus-app   traefik   *       10.31.1.125,10.31.2.159   80      7m8s
+
+NAME                                             REFERENCE               TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/campus-app   Deployment/campus-app   cpu: 3%/70%   2         6         2          7m9s
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-mysql-0   Bound    pvc-a40345b9-b17a-414c-b3ba-3f75b5b17526   5Gi        RWO            local-path     <unset>                 7m9s
+
+NAME                         SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/mysql-backup   57 1 * * *   Etc/UTC    False     0        <none>          7m9s
+
+$ kubectl get pods -n campus -o wide
+NAME                          READY   STATUS    RESTARTS   AGE    IP           NODE                          NOMINATED NODE   READINESS GATES
+campus-app-7bb8b76c99-7p5xl   1/1     Running   0          99s    10.42.1.14   dv-islam-uzakov-3435-agent    <none>           <none>
+campus-app-7bb8b76c99-zvt72   1/1     Running   0          111s   10.42.0.16   dv-islam-uzakov-3435-server   <none>           <none>
+mysql-0                       2/2     Running   0          7m9s   10.42.1.11   dv-islam-uzakov-3435-agent    <none>           <none>
+
+$ kubectl -n campus rollout history deploy/campus-app
+deployment.apps/campus-app 
+REVISION  CHANGE-CAUSE
+1         deploy c264143472d4e83e9c30daf09f5b949fd260423b by MegaZhaba
+2         deploy 58e8a190fd0224b1cede00a6d186e7ebf349ed54 by MegaZhaba
+3         deploy v1.0.0 by MegaZhaba
+
+
+$ kubectl get externalsecret,clustersecretstore -A
+NAMESPACE    NAME                                                    STORETYPE            STORE     REFRESH INTERVAL   STATUS         READY   LAST SYNC
+campus       externalsecret.external-secrets.io/campus-app-secrets   ClusterSecretStore   aws-ssm   1m                 SecretSynced   True    9s
+campus       externalsecret.external-secrets.io/mysql-secrets        ClusterSecretStore   aws-ssm   1m                 SecretSynced   True    9s
+monitoring   externalsecret.external-secrets.io/grafana-secrets      ClusterSecretStore   aws-ssm   1m                 SecretSynced   True    16s
+
+NAMESPACE   NAME                                             AGE   STATUS   CAPABILITIES   READY
+            clustersecretstore.external-secrets.io/aws-ssm   11m   Valid    ReadWrite      True
+
+$ kubectl get pods -n monitoring
+NAME                                                    READY   STATUS    RESTARTS   AGE
+alertmanager-kps-kube-prometheus-stack-alertmanager-0   2/2     Running   0          10m
+kps-grafana-645744c64f-flvhl                            3/3     Running   0          11m
+kps-kube-prometheus-stack-operator-554cc4cbfc-xdk6p     1/1     Running   0          11m
+kps-kube-state-metrics-7bcfb7d69f-bgggg                 1/1     Running   0          11m
+kps-prometheus-node-exporter-bjttp                      1/1     Running   0          11m
+kps-prometheus-node-exporter-cld6n                      1/1     Running   0          11m
+prometheus-kps-kube-prometheus-stack-prometheus-0       2/2     Running   0          10m
+
+$ kubectl get pods -n logging
+NAME               READY   STATUS    RESTARTS   AGE
+fluent-bit-nkprl   1/1     Running   0          9m55s
+fluent-bit-tt7k9   1/1     Running   0          9m55s
+
+$ kubectl -n campus get deploy campus-app -o jsonpath={..image}
+505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app:v1.0.0
+

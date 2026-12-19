@@ -1,0 +1,10 @@
+
+══════ 1. App via URL: version and which pod served ══════
+$ curl -s http://app.54.146.85.93.nip.io/info | jq -c '{app, version, pod: .hostname}'
+{"app":"Robotics Parts Inventory","version":"8698dd906c7877d79753575923d2e4c253f721f7","pod":"campus-app-8699848db4-fqnwt"}
+$ curl -s http://app.54.146.85.93.nip.io/info | jq -c '{app, version, pod: .hostname}'
+{"app":"Robotics Parts Inventory","version":"8698dd906c7877d79753575923d2e4c253f721f7","pod":"campus-app-8699848db4-4mql4"}
+$ curl -s http://app.54.146.85.93.nip.io/info | jq -c '{app, version, pod: .hostname}'
+{"app":"Robotics Parts Inventory","version":"8698dd906c7877d79753575923d2e4c253f721f7","pod":"campus-app-8699848db4-fqnwt"}
+$ curl -s http://app.54.146.85.93.nip.io/info | jq -c '{app, version, pod: .hostname}'
+{"app":"Robotics Parts Inventory","version":"8698dd906c7877d79753575923d2e4c253f721f7","pod":"campus-app-8699848db4-4mql4"}

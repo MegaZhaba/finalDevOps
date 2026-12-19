@@ -1,0 +1,31 @@
+
+══════ 6. HPA at 70 % CPU: 40 concurrent clients for 150 s ══════
+[k3s server via SSM] hpa 11
+
+[+  0s] campus-app   Deployment/campus-app   cpu: 4%/70%   2     6     2     46m
+[+ 15s] campus-app   Deployment/campus-app   cpu: 3%/70%   2     6     2     46m
+[+ 30s] campus-app   Deployment/campus-app   cpu: 146%/70%   2     6     2     46m
+[+ 45s] campus-app   Deployment/campus-app   cpu: 169%/70%   2     6     5     47m
+[+ 60s] campus-app   Deployment/campus-app   cpu: 144%/70%   2     6     5     47m
+[+ 75s] campus-app   Deployment/campus-app   cpu: 83%/70%   2     6     6     47m
+[+ 90s] campus-app   Deployment/campus-app   cpu: 68%/70%   2     6     6     47m
+[+105s] campus-app   Deployment/campus-app   cpu: 63%/70%   2     6     6     48m
+[+120s] campus-app   Deployment/campus-app   cpu: 60%/70%   2     6     6     48m
+[+135s] campus-app   Deployment/campus-app   cpu: 68%/70%   2     6     6     48m
+[+150s] campus-app   Deployment/campus-app   cpu: 62%/70%   2     6     6     49m
+$ kubectl -n campus get pods -l app=campus-app -o wide
+NAME                          READY   STATUS    RESTARTS   AGE     IP           NODE                          NOMINATED NODE   READINESS GATES
+campus-app-548c7dc8bf-7dpnl   1/1     Running   0          3m7s    10.42.0.45   dv-islam-uzakov-3435-server   <none>           <none>
+campus-app-548c7dc8bf-cx78n   1/1     Running   0          3m16s   10.42.1.33   dv-islam-uzakov-3435-agent    <none>           <none>
+campus-app-548c7dc8bf-n9ckb   1/1     Running   0          2m27s   10.42.0.46   dv-islam-uzakov-3435-server   <none>           <none>
+campus-app-548c7dc8bf-vgfgl   1/1     Running   0          2m27s   10.42.0.47   dv-islam-uzakov-3435-server   <none>           <none>
+campus-app-548c7dc8bf-wkmt7   1/1     Running   0          117s    10.42.1.35   dv-islam-uzakov-3435-agent    <none>           <none>
+campus-app-548c7dc8bf-wrw5r   1/1     Running   0          2m27s   10.42.1.34   dv-islam-uzakov-3435-agent    <none>           <none>
+
+
+
+load.sh result:
+load: http://app.54.146.85.93.nip.io/api/items for 150s with 40 workers
+requests:    13408 (89/s)
+  HTTP 200: 13408
+non-2xx: 0

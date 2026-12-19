@@ -1,0 +1,16 @@
+platform (failed, KUBECONFIG): https://github.com/MegaZhaba/finalDevOps/actions/runs/50415841512
+platform (success): https://github.com/MegaZhaba/finalDevOps/actions/runs/50416250368
+cd c264143: https://github.com/MegaZhaba/finalDevOps/actions/runs/50416707634
+cd 58e8a19: https://github.com/MegaZhaba/finalDevOps/actions/runs/50417184959
+release v1.0.0: https://github.com/MegaZhaba/finalDevOps/actions/runs/50417406440
+GitHub Release: https://github.com/MegaZhaba/finalDevOps/releases/tag/v1.0.0
+PR #35: https://github.com/MegaZhaba/finalDevOps/pull/35
+PR #36: https://github.com/MegaZhaba/finalDevOps/pull/36
+rollback workflow v1.0.0: https://github.com/MegaZhaba/finalDevOps/actions/runs/50425647884
+cd 8698dd9 (after PR #37): https://github.com/MegaZhaba/finalDevOps/actions/runs/50421818540
+platform (Traefik HA): https://github.com/MegaZhaba/finalDevOps/actions/runs/50421980661
+CI on PR #35 (all 9 checks): https://github.com/MegaZhaba/finalDevOps/actions/runs/50415516030
+CI on main 8698dd9 (all 9 checks): https://github.com/MegaZhaba/finalDevOps/actions/runs/50421707455
+PR #37 Traefik HA: https://github.com/MegaZhaba/finalDevOps/pull/37
+PR #38 node-exporter SG: https://github.com/MegaZhaba/finalDevOps/pull/38
+PR #7 blocked by build-scan: https://github.com/MegaZhaba/finalDevOps/pull/7

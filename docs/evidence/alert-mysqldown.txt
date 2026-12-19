@@ -1,0 +1,14 @@
+
+══════ 9. Alert fired on purpose: MySQL scaled to 0 ══════
+$ kubectl -n campus scale sts/mysql --replicas=0
+statefulset.apps/mysql scaled
+[+ 20s] MySQLDown pending
+[+ 40s] MySQLDown pending
+[+ 60s] MySQLDown pending
+[+ 80s] MySQLDown firing
+$ kubectl -n campus scale sts/mysql --replicas=1
+statefulset.apps/mysql scaled
+$ kubectl -n campus rollout status sts/mysql --timeout=240s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+
