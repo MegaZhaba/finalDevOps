@@ -69,6 +69,18 @@ resource "aws_vpc_security_group_ingress_rule" "agent_kubelet" {
   referenced_security_group_id = aws_security_group.server.id
 }
 
+# node-exporter runs with hostNetwork on :9100; Prometheus (server) scrapes the
+# agent's node IP, so without this rule the agent's node metrics (memory, disk)
+# were never collected and NodeMemoryHigh could not fire for the agent.
+resource "aws_vpc_security_group_ingress_rule" "agent_node_exporter" {
+  security_group_id            = aws_security_group.agent.id
+  description                  = "node-exporter metrics for Prometheus"
+  ip_protocol                  = "tcp"
+  from_port                    = 9100
+  to_port                      = 9100
+  referenced_security_group_id = aws_security_group.server.id
+}
+
 resource "aws_vpc_security_group_ingress_rule" "agent_flannel" {
   security_group_id            = aws_security_group.agent.id
   description                  = "flannel VXLAN pod network"
