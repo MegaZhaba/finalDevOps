@@ -1,0 +1,31 @@
+# collected 2026-12-19 on the k3s server (runner user / root via SSM)
+
+$ docker history --no-trunc <ecr>/dv-islam-uzakov-3435-campus-app:58e8a190fd0224b1cede00a6d186e7ebf349ed54 | grep -ciE 'secret|password|aws_access|token'
+0
+$ docker run --rm --entrypoint id <ecr>/dv-islam-uzakov-3435-campus-app:58e8a190fd0224b1cede00a6d186e7ebf349ed54
+uid=10001(app) gid=10001(app) groups=10001(app)
+(v1.0.0 is the same digest: release.yml re-tags the SHA image in ECR)
+
+$ prometheus active targets (job: up/total)   -- before PR #38
+apiserver: 1/1 up
+campus-app: 2/2 up
+coredns: 1/1 up
+kps-kube-prometheus-stack-alertmanager: 2/2 up
+kps-kube-prometheus-stack-operator: 1/1 up
+kps-kube-prometheus-stack-prometheus: 2/2 up
+kube-state-metrics: 1/1 up
+kubelet: 6/6 up
+mysql: 1/1 up
+node-exporter: 1/2 up
+  10.31.2.159:9100 down  Get "http://10.31.2.159:9100/metrics": context deadline exceeded   (agent SG blocked 9100)
+
+$ node-exporter targets                         -- after PR #38 (sg-agent 9100/tcp from sg-server)
+10.31.1.125:9100 up
+10.31.2.159:9100 up
+
+$ kubectl -n campus get prometheusrule -> alerts
+CampusHighErrorRate CampusHighLatencyP95 CampusAppDown CampusPodRestarting MySQLDown MySQLTooManyConnections MySQLBackupMissing NodeDiskAlmostFull NodeMemoryHigh
+
+$ kubectl -n campus get cronjob
+NAME           SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+mysql-backup   57 1 * * *   Etc/UTC    False     0        <none>          74m

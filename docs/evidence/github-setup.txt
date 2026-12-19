@@ -1,0 +1,4 @@
+main protected; required checks: lint-test gitleaks pip-audit iac-scan terraform manifests alert-rules build-scan password-policy
+environments: staging, production (required reviewer: you)
+variable APP_URL=http://app.54.146.85.93.nip.io
+{"approval_policy":"all_external_contributors"}{"checks":["lint-test","gitleaks","pip-audit","iac-scan","terraform","manifests","alert-rules","build-scan","password-policy"],"enforce_admins":true,"force_push":false,"strict":true}

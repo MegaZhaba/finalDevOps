@@ -1,0 +1,16 @@
+
+══════ 10. One request through the central logs (CloudWatch) ══════
+[k3s server via SSM] trace
+
+$ ops/trace-request.sh http://app.54.146.85.93.nip.io
+sending requests with X-Request-ID: trace-1797645036
+waiting 30 s for Fluent Bit -> CloudWatch
+Logs Insights query on /dv-islam-uzakov-3435/k8s/pods:
+fields @timestamp, kubernetes.pod_name, kubernetes.host, method, path, status, duration_ms
+| filter request_id = "trace-1797645036"
+| sort @timestamp asc
+2026-12-19  01:50:36.913  campus-app-7b8d896fc-sggjh  POST  /api/items  201  9.2
+2026-12-19  01:50:36.934  campus-app-7b8d896fc-c5lq9  GET   /api/items  200  2.6
+
+
+

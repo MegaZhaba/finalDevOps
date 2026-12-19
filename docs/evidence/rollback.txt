@@ -1,0 +1,87 @@
+
+══════ 5. Rollback: to release v1.0.0, then back to the previous revision ══════
+[k3s server via SSM] rollback v1.0.0
+
+image before: dv-islam-uzakov-3435-campus-app:8698dd906c7877d79753575923d2e4c253f721f7
+$ ops/rollback.sh v1.0.0
+deploying 505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app:v1.0.0
+namespace/campus unchanged
+serviceaccount/campus-app unchanged
+configmap/campus-app-config-k2775c57d2 unchanged
+configmap/grafana-dashboard-campus-9cdtkdhkfm unchanged
+configmap/mysql-config-ht4tthm86g unchanged
+configmap/mysql-init-584k54dtfm unchanged
+configmap/ops-scripts-dt8b2dmtgb unchanged
+service/campus-app unchanged
+service/mysql unchanged
+service/mysql-headless unchanged
+deployment.apps/campus-app configured
+statefulset.apps/mysql configured
+cronjob.batch/mysql-backup unchanged
+poddisruptionbudget.policy/campus-app configured
+horizontalpodautoscaler.autoscaling/campus-app unchanged
+externalsecret.external-secrets.io/campus-app-secrets unchanged
+externalsecret.external-secrets.io/mysql-secrets unchanged
+prometheusrule.monitoring.coreos.com/campus-alerts unchanged
+servicemonitor.monitoring.coreos.com/campus-app unchanged
+servicemonitor.monitoring.coreos.com/mysql unchanged
+ingress.networking.k8s.io/campus-app unchanged
+networkpolicy.networking.k8s.io/mysql-ingress configured
+deployment.apps/campus-app annotated
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "campus-app" rollout to finish: 1 old replicas are pending termination...
+deployment "campus-app" successfully rolled out
+6         deploy v1.0.0 by runner
+7         deploy 8698dd906c7877d79753575923d2e4c253f721f7 by MegaZhaba
+8         deploy 8698dd906c7877d79753575923d2e4c253f721f7 by MegaZhaba
+9         deploy v1.0.0 by runner
+
+OK    GET /healthz -> 200
+OK    GET /readyz -> 200
+OK    version v1.0.0 (58e8a19) on campus-app-d4b5c8dd5-gr4cs
+OK    all nodes Ready
+OK    deployment campus-app: 2/2 ready
+OK    mysql-0 answers
+OK    externalsecret campus-app-secrets synced
+OK    externalsecret mysql-secrets synced
+image after:  dv-islam-uzakov-3435-campus-app:v1.0.0
+$ kubectl -n campus rollout history deploy/campus-app | tail -4
+7         deploy 8698dd906c7877d79753575923d2e4c253f721f7 by MegaZhaba
+8         deploy 8698dd906c7877d79753575923d2e4c253f721f7 by MegaZhaba
+9         deploy v1.0.0 by runner
+
+
+
+
+[k3s server via SSM] rollback
+
+image before: dv-islam-uzakov-3435-campus-app:v1.0.0
+$ ops/rollback.sh 
+before: 505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app:v1.0.0
+deployment.apps/campus-app rolled back
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "campus-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "campus-app" rollout to finish: 1 old replicas are pending termination...
+deployment "campus-app" successfully rolled out
+after:  505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app:8698dd906c7877d79753575923d2e4c253f721f7
+OK    GET /healthz -> 200
+OK    GET /readyz -> 200
+OK    version v1.0.0 (58e8a19) on campus-app-d4b5c8dd5-gr4cs
+OK    all nodes Ready
+OK    deployment campus-app: 2/2 ready
+OK    mysql-0 answers
+OK    externalsecret campus-app-secrets synced
+OK    externalsecret mysql-secrets synced
+image after:  dv-islam-uzakov-3435-campus-app:8698dd906c7877d79753575923d2e4c253f721f7
+$ kubectl -n campus rollout history deploy/campus-app | tail -4
+7         deploy 8698dd906c7877d79753575923d2e4c253f721f7 by MegaZhaba
+9         deploy v1.0.0 by runner
+10        deploy 8698dd906c7877d79753575923d2e4c253f721f7 by MegaZhaba
+
+
+
+

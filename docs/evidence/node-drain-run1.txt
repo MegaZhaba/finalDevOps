@@ -1,0 +1,58 @@
+
+══════ 7. Node failure drill: drain the server node while load runs ══════
+$ kubectl drain dv-islam-uzakov-3435-server --ignore-daemonsets --delete-emptydir-data --timeout=120s
+node/dv-islam-uzakov-3435-server cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/svclb-traefik-090d8251-zvdfn, logging/fluent-bit-tt7k9, monitoring/kps-prometheus-node-exporter-cld6n
+evicting pod monitoring/prometheus-kps-kube-prometheus-stack-prometheus-0
+evicting pod kube-system/local-path-provisioner-7444bddfdf-c2p4j
+evicting pod campus/campus-app-7bb8b76c99-jfdh2
+evicting pod campus/campus-app-7bb8b76c99-jxwkg
+evicting pod campus/campus-app-7bb8b76c99-rgv9w
+evicting pod kube-system/coredns-5688c889c9-nm948
+evicting pod kube-system/helm-install-traefik-crd-ddxg9
+evicting pod kube-system/helm-install-traefik-hcsrp
+evicting pod monitoring/alertmanager-kps-kube-prometheus-stack-alertmanager-0
+evicting pod kube-system/metrics-server-74c8c4d68b-l8wpm
+evicting pod kube-system/traefik-6d7cb8dd8c-jcjrn
+evicting pod monitoring/kps-kube-prometheus-stack-operator-554cc4cbfc-xdk6p
+evicting pod monitoring/kps-grafana-645744c64f-flvhl
+evicting pod monitoring/kps-kube-state-metrics-7bcfb7d69f-bgggg
+pod/helm-install-traefik-hcsrp evicted
+pod/helm-install-traefik-crd-ddxg9 evicted
+I1219 00:39:34.756714   67903 request.go:752] "Waited before sending request" delay="1.086660744s" reason="client-side throttling, not priority and fairness" verb="GET" URL="https://127.0.0.1:6443/api/v1/namespaces/monitoring/pods/kps-kube-prometheus-stack-operator-554cc4cbfc-xdk6p"
+pod/local-path-provisioner-7444bddfdf-c2p4j evicted
+pod/kps-grafana-645744c64f-flvhl evicted
+pod/kps-kube-state-metrics-7bcfb7d69f-bgggg evicted
+pod/prometheus-kps-kube-prometheus-stack-prometheus-0 evicted
+pod/metrics-server-74c8c4d68b-l8wpm evicted
+pod/traefik-6d7cb8dd8c-jcjrn evicted
+pod/kps-kube-prometheus-stack-operator-554cc4cbfc-xdk6p evicted
+pod/alertmanager-kps-kube-prometheus-stack-alertmanager-0 evicted
+pod/coredns-5688c889c9-nm948 evicted
+pod/campus-app-7bb8b76c99-jxwkg evicted
+pod/campus-app-7bb8b76c99-jfdh2 evicted
+pod/campus-app-7bb8b76c99-rgv9w evicted
+node/dv-islam-uzakov-3435-server drained
+$ kubectl -n campus get pods -o wide
+NAME                          READY   STATUS    RESTARTS   AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
+campus-app-7bb8b76c99-79d8q   0/1     Running   0          8s      10.42.1.26   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-7bb8b76c99-8bjv8   0/1     Running   0          8s      10.42.1.27   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-7bb8b76c99-hpdlx   1/1     Running   0          2m53s   10.42.1.20   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-7bb8b76c99-kh2vr   1/1     Running   0          3m55s   10.42.1.18   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-7bb8b76c99-qqmj6   1/1     Running   0          3m46s   10.42.1.19   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-7bb8b76c99-r7hc2   0/1     Running   0          12s     10.42.1.21   dv-islam-uzakov-3435-agent   <none>           <none>
+mysql-0                       2/2     Running   0          22m     10.42.1.11   dv-islam-uzakov-3435-agent   <none>           <none>
+$ curl -s http://app.54.146.85.93.nip.io/info
+
+load: http://app.54.146.85.93.nip.io/api/items for 75s with 10 workers
+requests: 2205 (29/s)
+  HTTP 000: 530
+  HTTP 200: 1675
+non-2xx: 530
+$ kubectl uncordon dv-islam-uzakov-3435-server
+node/dv-islam-uzakov-3435-server uncordoned
+$ kubectl get nodes
+NAME                          STATUS   ROLES           AGE   VERSION
+dv-islam-uzakov-3435-agent    Ready    <none>          39m   v1.34.13+k3s1
+dv-islam-uzakov-3435-server   Ready    control-plane   40m   v1.34.13+k3s1
+

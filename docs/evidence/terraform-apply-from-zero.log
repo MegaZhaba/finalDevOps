@@ -1,0 +1,1344 @@
+== 2026-12-19T02:16:39Z terraform apply
+data.aws_caller_identity.current: Reading...
+data.aws_ami.ubuntu: Reading...
+data.aws_availability_zones.available: Reading...
+data.aws_iam_policy_document.assume_ec2: Reading...
+data.aws_iam_policy_document.assume_ec2: Read complete after 0s [id=2851119427]
+data.aws_iam_instance_profile.lab[0]: Reading...
+data.aws_caller_identity.current: Read complete after 0s [id=505826033335]
+data.aws_availability_zones.available: Read complete after 1s [id=us-east-1]
+data.aws_iam_instance_profile.lab[0]: Read complete after 1s [id=AIPAXLRMUX23XPUP2UG6B]
+data.aws_ami.ubuntu: Read complete after 1s [id=ami-0bc61800db4b2b4d5]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # data.aws_iam_policy_document.node will be read during apply
+  # (config refers to values not yet known)
+ <= data "aws_iam_policy_document" "node" {
+      + id            = (known after apply)
+      + json          = (known after apply)
+      + minified_json = (known after apply)
+
+      + statement {
+          + actions   = [
+              + "ecr:GetAuthorizationToken",
+            ]
+          + resources = [
+              + "*",
+            ]
+          + sid       = "EcrAuth"
+        }
+      + statement {
+          + actions   = [
+              + "ecr:BatchCheckLayerAvailability",
+              + "ecr:BatchGetImage",
+              + "ecr:CompleteLayerUpload",
+              + "ecr:DescribeImages",
+              + "ecr:GetDownloadUrlForLayer",
+              + "ecr:InitiateLayerUpload",
+              + "ecr:ListImages",
+              + "ecr:PutImage",
+              + "ecr:UploadLayerPart",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "EcrPullPush"
+        }
+      + statement {
+          + actions   = [
+              + "ssm:GetParameter",
+              + "ssm:GetParameters",
+              + "ssm:GetParametersByPath",
+              + "ssm:PutParameter",
+            ]
+          + resources = [
+              + "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/*",
+            ]
+          + sid       = "SecretsReadAndK3sToken"
+        }
+      + statement {
+          + actions   = [
+              + "s3:GetObject",
+              + "s3:ListBucket",
+              + "s3:PutObject",
+            ]
+          + resources = [
+              + (known after apply),
+              + (known after apply),
+              + (known after apply),
+              + (known after apply),
+            ]
+          + sid       = "Buckets"
+        }
+      + statement {
+          + actions   = [
+              + "logs:CreateLogStream",
+              + "logs:DescribeLogStreams",
+              + "logs:PutLogEvents",
+            ]
+          + resources = [
+              + (known after apply),
+            ]
+          + sid       = "PodLogs"
+        }
+    }
+
+  # aws_cloudwatch_log_group.pods will be created
+  + resource "aws_cloudwatch_log_group" "pods" {
+      + arn               = (known after apply)
+      + id                = (known after apply)
+      + log_group_class   = (known after apply)
+      + name              = "/dv-islam-uzakov-3435/k8s/pods"
+      + name_prefix       = (known after apply)
+      + retention_in_days = 14
+      + skip_destroy      = false
+      + tags_all          = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+    }
+
+  # aws_default_security_group.default will be created
+  + resource "aws_default_security_group" "default" {
+      + arn                    = (known after apply)
+      + description            = (known after apply)
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = (known after apply)
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "dv-islam-uzakov-3435-default-locked"
+        }
+      + tags_all               = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-default-locked"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_ecr_lifecycle_policy.app will be created
+  + resource "aws_ecr_lifecycle_policy" "app" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "keep semver release images (v*) - last 20"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber   = 20
+                          + countType     = "imageCountMoreThan"
+                          + tagPrefixList = [
+                              + "v",
+                            ]
+                          + tagStatus     = "tagged"
+                        }
+                    },
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "keep the last 30 images of any other tag (git SHAs)"
+                      + rulePriority = 2
+                      + selection    = {
+                          + countNumber = 30
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + registry_id = (known after apply)
+      + repository  = "dv-islam-uzakov-3435-campus-app"
+    }
+
+  # aws_ecr_repository.app will be created
+  + resource "aws_ecr_repository" "app" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "dv-islam-uzakov-3435-campus-app"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # aws_eip.server will be created
+  + resource "aws_eip" "server" {
+      + allocation_id        = (known after apply)
+      + arn                  = (known after apply)
+      + association_id       = (known after apply)
+      + carrier_ip           = (known after apply)
+      + customer_owned_ip    = (known after apply)
+      + domain               = "vpc"
+      + id                   = (known after apply)
+      + instance             = (known after apply)
+      + ipam_pool_id         = (known after apply)
+      + network_border_group = (known after apply)
+      + network_interface    = (known after apply)
+      + private_dns          = (known after apply)
+      + private_ip           = (known after apply)
+      + ptr_record           = (known after apply)
+      + public_dns           = (known after apply)
+      + public_ip            = (known after apply)
+      + public_ipv4_pool     = (known after apply)
+      + tags                 = {
+          + "Name" = "dv-islam-uzakov-3435-eip-server"
+        }
+      + tags_all             = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-eip-server"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + vpc                  = (known after apply)
+    }
+
+  # aws_instance.agent will be created
+  + resource "aws_instance" "agent" {
+      + ami                                  = "ami-0bc61800db4b2b4d5"
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + cpu_core_count                       = (known after apply)
+      + cpu_threads_per_core                 = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = true
+      + enable_primary_ipv6                  = (known after apply)
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = "LabInstanceProfile"
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.small"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = (known after apply)
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = true
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "dv-islam-uzakov-3435-k3s-agent"
+          + "Role" = "agent"
+        }
+      + tags_all                             = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-k3s-agent"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+          + "Role"    = "agent"
+        }
+      + tenancy                              = (known after apply)
+      + user_data                            = (known after apply)
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = true
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 20
+          + volume_type           = "gp3"
+        }
+    }
+
+  # aws_instance.server will be created
+  + resource "aws_instance" "server" {
+      + ami                                  = "ami-0bc61800db4b2b4d5"
+      + arn                                  = (known after apply)
+      + associate_public_ip_address          = (known after apply)
+      + availability_zone                    = (known after apply)
+      + cpu_core_count                       = (known after apply)
+      + cpu_threads_per_core                 = (known after apply)
+      + disable_api_stop                     = (known after apply)
+      + disable_api_termination              = (known after apply)
+      + ebs_optimized                        = true
+      + enable_primary_ipv6                  = (known after apply)
+      + get_password_data                    = false
+      + host_id                              = (known after apply)
+      + host_resource_group_arn              = (known after apply)
+      + iam_instance_profile                 = "LabInstanceProfile"
+      + id                                   = (known after apply)
+      + instance_initiated_shutdown_behavior = (known after apply)
+      + instance_lifecycle                   = (known after apply)
+      + instance_state                       = (known after apply)
+      + instance_type                        = "t3.medium"
+      + ipv6_address_count                   = (known after apply)
+      + ipv6_addresses                       = (known after apply)
+      + key_name                             = (known after apply)
+      + monitoring                           = (known after apply)
+      + outpost_arn                          = (known after apply)
+      + password_data                        = (known after apply)
+      + placement_group                      = (known after apply)
+      + placement_partition_number           = (known after apply)
+      + primary_network_interface_id         = (known after apply)
+      + private_dns                          = (known after apply)
+      + private_ip                           = (known after apply)
+      + public_dns                           = (known after apply)
+      + public_ip                            = (known after apply)
+      + secondary_private_ips                = (known after apply)
+      + security_groups                      = (known after apply)
+      + source_dest_check                    = false
+      + spot_instance_request_id             = (known after apply)
+      + subnet_id                            = (known after apply)
+      + tags                                 = {
+          + "Name" = "dv-islam-uzakov-3435-k3s-server"
+          + "Role" = "server"
+        }
+      + tags_all                             = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-k3s-server"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+          + "Role"    = "server"
+        }
+      + tenancy                              = (known after apply)
+      + user_data                            = "cfccf27b8182065cadc551901901eefa75ddf390"
+      + user_data_base64                     = (known after apply)
+      + user_data_replace_on_change          = true
+      + vpc_security_group_ids               = (known after apply)
+
+      + capacity_reservation_specification (known after apply)
+
+      + cpu_options (known after apply)
+
+      + ebs_block_device (known after apply)
+
+      + enclave_options (known after apply)
+
+      + ephemeral_block_device (known after apply)
+
+      + instance_market_options (known after apply)
+
+      + maintenance_options (known after apply)
+
+      + metadata_options {
+          + http_endpoint               = "enabled"
+          + http_protocol_ipv6          = "disabled"
+          + http_put_response_hop_limit = 2
+          + http_tokens                 = "required"
+          + instance_metadata_tags      = (known after apply)
+        }
+
+      + network_interface (known after apply)
+
+      + private_dns_name_options (known after apply)
+
+      + root_block_device {
+          + delete_on_termination = true
+          + device_name           = (known after apply)
+          + encrypted             = true
+          + iops                  = (known after apply)
+          + kms_key_id            = (known after apply)
+          + tags_all              = (known after apply)
+          + throughput            = (known after apply)
+          + volume_id             = (known after apply)
+          + volume_size           = 30
+          + volume_type           = "gp3"
+        }
+    }
+
+  # aws_internet_gateway.main will be created
+  + resource "aws_internet_gateway" "main" {
+      + arn      = (known after apply)
+      + id       = (known after apply)
+      + owner_id = (known after apply)
+      + tags     = {
+          + "Name" = "dv-islam-uzakov-3435-igw"
+        }
+      + tags_all = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-igw"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + vpc_id   = (known after apply)
+    }
+
+  # aws_route_table.private will be created
+  + resource "aws_route_table" "private" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + network_interface_id       = (known after apply)
+                # (11 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "dv-islam-uzakov-3435-rt-private"
+        }
+      + tags_all         = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-rt-private"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table.public will be created
+  + resource "aws_route_table" "public" {
+      + arn              = (known after apply)
+      + id               = (known after apply)
+      + owner_id         = (known after apply)
+      + propagating_vgws = (known after apply)
+      + route            = [
+          + {
+              + cidr_block                 = "0.0.0.0/0"
+              + gateway_id                 = (known after apply)
+                # (11 unchanged attributes hidden)
+            },
+        ]
+      + tags             = {
+          + "Name" = "dv-islam-uzakov-3435-rt-public"
+        }
+      + tags_all         = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-rt-public"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + vpc_id           = (known after apply)
+    }
+
+  # aws_route_table_association.private will be created
+  + resource "aws_route_table_association" "private" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_route_table_association.public will be created
+  + resource "aws_route_table_association" "public" {
+      + id             = (known after apply)
+      + route_table_id = (known after apply)
+      + subnet_id      = (known after apply)
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.backups will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "backups" {
+      + bucket                                 = "dv-islam-uzakov-3435-backups"
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "expire-mysql-backups-after-30-days"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 1
+            }
+
+          + expiration {
+              + days                         = 30
+              + expired_object_delete_marker = false
+            }
+
+          + filter {
+              + prefix = "mysql/"
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 1
+            }
+        }
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.files will be created
+  + resource "aws_s3_bucket_lifecycle_configuration" "files" {
+      + bucket                                 = "dv-islam-uzakov-3435-files"
+      + expected_bucket_owner                  = (known after apply)
+      + id                                     = (known after apply)
+      + transition_default_minimum_object_size = "all_storage_classes_128K"
+
+      + rule {
+          + id     = "cleanup-old-versions"
+          + status = "Enabled"
+            # (1 unchanged attribute hidden)
+
+          + abort_incomplete_multipart_upload {
+              + days_after_initiation = 1
+            }
+
+          + filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          + noncurrent_version_expiration {
+              + noncurrent_days = 7
+            }
+        }
+    }
+
+  # aws_s3_bucket_ownership_controls.all["backups"] will be created
+  + resource "aws_s3_bucket_ownership_controls" "all" {
+      + bucket = "dv-islam-uzakov-3435-backups"
+      + id     = (known after apply)
+
+      + rule {
+          + object_ownership = "BucketOwnerEnforced"
+        }
+    }
+
+  # aws_s3_bucket_ownership_controls.all["files"] will be created
+  + resource "aws_s3_bucket_ownership_controls" "all" {
+      + bucket = "dv-islam-uzakov-3435-files"
+      + id     = (known after apply)
+
+      + rule {
+          + object_ownership = "BucketOwnerEnforced"
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.all["backups"] will be created
+  + resource "aws_s3_bucket_public_access_block" "all" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = "dv-islam-uzakov-3435-backups"
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_public_access_block.all["files"] will be created
+  + resource "aws_s3_bucket_public_access_block" "all" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + bucket                  = "dv-islam-uzakov-3435-files"
+      + id                      = (known after apply)
+      + ignore_public_acls      = true
+      + restrict_public_buckets = true
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.all["backups"] will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "all" {
+      + bucket = "dv-islam-uzakov-3435-backups"
+      + id     = (known after apply)
+
+      + rule {
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.all["files"] will be created
+  + resource "aws_s3_bucket_server_side_encryption_configuration" "all" {
+      + bucket = "dv-islam-uzakov-3435-files"
+      + id     = (known after apply)
+
+      + rule {
+          + apply_server_side_encryption_by_default {
+              + sse_algorithm     = "AES256"
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.all["backups"] will be created
+  + resource "aws_s3_bucket_versioning" "all" {
+      + bucket = "dv-islam-uzakov-3435-backups"
+      + id     = (known after apply)
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # aws_s3_bucket_versioning.all["files"] will be created
+  + resource "aws_s3_bucket_versioning" "all" {
+      + bucket = "dv-islam-uzakov-3435-files"
+      + id     = (known after apply)
+
+      + versioning_configuration {
+          + mfa_delete = (known after apply)
+          + status     = "Enabled"
+        }
+    }
+
+  # aws_security_group.agent will be created
+  + resource "aws_security_group" "agent" {
+      + arn                    = (known after apply)
+      + description            = "k3s agent (private): only cluster traffic from the server"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "dv-islam-uzakov-3435-sg-agent"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "dv-islam-uzakov-3435-sg-agent"
+        }
+      + tags_all               = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-sg-agent"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_security_group.server will be created
+  + resource "aws_security_group" "server" {
+      + arn                    = (known after apply)
+      + description            = "k3s server: public ingress 80/443, cluster traffic from the agent"
+      + egress                 = (known after apply)
+      + id                     = (known after apply)
+      + ingress                = (known after apply)
+      + name                   = "dv-islam-uzakov-3435-sg-server"
+      + name_prefix            = (known after apply)
+      + owner_id               = (known after apply)
+      + revoke_rules_on_delete = false
+      + tags                   = {
+          + "Name" = "dv-islam-uzakov-3435-sg-server"
+        }
+      + tags_all               = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-sg-server"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + vpc_id                 = (known after apply)
+    }
+
+  # aws_ssm_parameter.k3s_token will be created
+  + resource "aws_ssm_parameter" "k3s_token" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Written by the k3s server bootstrap"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/k3s/node-token"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secrets["grafana_admin"] will be created
+  + resource "aws_ssm_parameter" "secrets" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/secrets-bootstrap.sh, never by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/grafana/admin-password"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_admin"] will be created
+  + resource "aws_ssm_parameter" "secrets" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/secrets-bootstrap.sh, never by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/mysql/admin-password"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_app_ro"] will be created
+  + resource "aws_ssm_parameter" "secrets" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/secrets-bootstrap.sh, never by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/mysql/app-ro-password"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_app_rw"] will be created
+  + resource "aws_ssm_parameter" "secrets" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/secrets-bootstrap.sh, never by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/mysql/app-rw-password"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_exporter"] will be created
+  + resource "aws_ssm_parameter" "secrets" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/secrets-bootstrap.sh, never by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/mysql/exporter-password"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_root"] will be created
+  + resource "aws_ssm_parameter" "secrets" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/secrets-bootstrap.sh, never by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/mysql/root-password"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_ssm_parameter.secrets["secret_key"] will be created
+  + resource "aws_ssm_parameter" "secrets" {
+      + arn            = (known after apply)
+      + data_type      = (known after apply)
+      + description    = "Set by ops/secrets-bootstrap.sh, never by Terraform"
+      + has_value_wo   = (known after apply)
+      + id             = (known after apply)
+      + insecure_value = (known after apply)
+      + key_id         = (known after apply)
+      + name           = "/dv-islam-uzakov-3435/app/secret-key"
+      + tags_all       = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + tier           = (known after apply)
+      + type           = "SecureString"
+      + value          = (sensitive value)
+      + value_wo       = (write-only attribute)
+      + version        = (known after apply)
+    }
+
+  # aws_subnet.private will be created
+  + resource "aws_subnet" "private" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.31.2.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "dv-islam-uzakov-3435-private-a"
+          + "Tier" = "private"
+        }
+      + tags_all                                       = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-private-a"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+          + "Tier"    = "private"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_subnet.public will be created
+  + resource "aws_subnet" "public" {
+      + arn                                            = (known after apply)
+      + assign_ipv6_address_on_creation                = false
+      + availability_zone                              = "us-east-1a"
+      + availability_zone_id                           = (known after apply)
+      + cidr_block                                     = "10.31.1.0/24"
+      + enable_dns64                                   = false
+      + enable_resource_name_dns_a_record_on_launch    = false
+      + enable_resource_name_dns_aaaa_record_on_launch = false
+      + id                                             = (known after apply)
+      + ipv6_cidr_block_association_id                 = (known after apply)
+      + ipv6_native                                    = false
+      + map_public_ip_on_launch                        = false
+      + owner_id                                       = (known after apply)
+      + private_dns_hostname_type_on_launch            = (known after apply)
+      + tags                                           = {
+          + "Name" = "dv-islam-uzakov-3435-public-a"
+          + "Tier" = "public"
+        }
+      + tags_all                                       = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-public-a"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+          + "Tier"    = "public"
+        }
+      + vpc_id                                         = (known after apply)
+    }
+
+  # aws_vpc.main will be created
+  + resource "aws_vpc" "main" {
+      + arn                                  = (known after apply)
+      + cidr_block                           = "10.31.0.0/16"
+      + default_network_acl_id               = (known after apply)
+      + default_route_table_id               = (known after apply)
+      + default_security_group_id            = (known after apply)
+      + dhcp_options_id                      = (known after apply)
+      + enable_dns_hostnames                 = true
+      + enable_dns_support                   = true
+      + enable_network_address_usage_metrics = (known after apply)
+      + id                                   = (known after apply)
+      + instance_tenancy                     = "default"
+      + ipv6_association_id                  = (known after apply)
+      + ipv6_cidr_block                      = (known after apply)
+      + ipv6_cidr_block_network_border_group = (known after apply)
+      + main_route_table_id                  = (known after apply)
+      + owner_id                             = (known after apply)
+      + tags                                 = {
+          + "Name" = "dv-islam-uzakov-3435-vpc"
+        }
+      + tags_all                             = {
+          + "Managed" = "terraform"
+          + "Name"    = "dv-islam-uzakov-3435-vpc"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+    }
+
+  # aws_vpc_security_group_egress_rule.agent_all will be created
+  + resource "aws_vpc_security_group_egress_rule" "agent_all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "egress via NAT: image pulls, AWS APIs"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+    }
+
+  # aws_vpc_security_group_egress_rule.server_all will be created
+  + resource "aws_vpc_security_group_egress_rule" "server_all" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "egress: package/image pulls, AWS APIs, NAT"
+      + id                     = (known after apply)
+      + ip_protocol            = "-1"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_flannel will be created
+  + resource "aws_vpc_security_group_ingress_rule" "agent_flannel" {
+      + arn                          = (known after apply)
+      + description                  = "flannel VXLAN pod network"
+      + from_port                    = 8472
+      + id                           = (known after apply)
+      + ip_protocol                  = "udp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + to_port                      = 8472
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_kubelet will be created
+  + resource "aws_vpc_security_group_ingress_rule" "agent_kubelet" {
+      + arn                          = (known after apply)
+      + description                  = "kubelet API (logs, exec, metrics-server)"
+      + from_port                    = 10250
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + to_port                      = 10250
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_node_exporter will be created
+  + resource "aws_vpc_security_group_ingress_rule" "agent_node_exporter" {
+      + arn                          = (known after apply)
+      + description                  = "node-exporter metrics for Prometheus"
+      + from_port                    = 9100
+      + id                           = (known after apply)
+      + ip_protocol                  = "tcp"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + to_port                      = 9100
+    }
+
+  # aws_vpc_security_group_ingress_rule.server_from_agent will be created
+  + resource "aws_vpc_security_group_ingress_rule" "server_from_agent" {
+      + arn                          = (known after apply)
+      + description                  = "cluster + NAT traffic from the private agent"
+      + id                           = (known after apply)
+      + ip_protocol                  = "-1"
+      + referenced_security_group_id = (known after apply)
+      + security_group_id            = (known after apply)
+      + security_group_rule_id       = (known after apply)
+      + tags_all                     = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+    }
+
+  # aws_vpc_security_group_ingress_rule.server_http will be created
+  + resource "aws_vpc_security_group_ingress_rule" "server_http" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTP to Traefik ingress"
+      + from_port              = 80
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + to_port                = 80
+    }
+
+  # aws_vpc_security_group_ingress_rule.server_https will be created
+  + resource "aws_vpc_security_group_ingress_rule" "server_https" {
+      + arn                    = (known after apply)
+      + cidr_ipv4              = "0.0.0.0/0"
+      + description            = "HTTPS to Traefik ingress"
+      + from_port              = 443
+      + id                     = (known after apply)
+      + ip_protocol            = "tcp"
+      + security_group_id      = (known after apply)
+      + security_group_rule_id = (known after apply)
+      + tags_all               = {
+          + "Managed" = "terraform"
+          + "Owner"   = "dv-islam-uzakov-3435"
+          + "Project" = "css4003-final"
+        }
+      + to_port                = 443
+    }
+
+  # awscc_s3_bucket.backups will be created
+  + resource "awscc_s3_bucket" "backups" {
+      + abac_status                        = (known after apply)
+      + accelerate_configuration           = (known after apply)
+      + access_control                     = (known after apply)
+      + analytics_configurations           = (known after apply)
+      + arn                                = (known after apply)
+      + bucket_encryption                  = (known after apply)
+      + bucket_name                        = "dv-islam-uzakov-3435-backups"
+      + bucket_name_prefix                 = (known after apply)
+      + bucket_namespace                   = (known after apply)
+      + cors_configuration                 = (known after apply)
+      + default_storage_class              = (known after apply)
+      + domain_name                        = (known after apply)
+      + dual_stack_domain_name             = (known after apply)
+      + id                                 = (known after apply)
+      + intelligent_tiering_configurations = (known after apply)
+      + inventory_configurations           = (known after apply)
+      + lifecycle_configuration            = (known after apply)
+      + logging_configuration              = (known after apply)
+      + metadata_configuration             = (known after apply)
+      + metadata_table_configuration       = (known after apply)
+      + metrics_configurations             = (known after apply)
+      + notification_configuration         = (known after apply)
+      + object_lock_configuration          = (known after apply)
+      + object_lock_enabled                = (known after apply)
+      + ownership_controls                 = (known after apply)
+      + public_access_block_configuration  = (known after apply)
+      + regional_domain_name               = (known after apply)
+      + replication_configuration          = (known after apply)
+      + tags                               = [
+          + {
+              + key   = "Managed"
+              + value = "terraform"
+            },
+          + {
+              + key   = "Owner"
+              + value = "dv-islam-uzakov-3435"
+            },
+          + {
+              + key   = "Project"
+              + value = "css4003-final"
+            },
+        ]
+      + versioning_configuration           = (known after apply)
+      + website_configuration              = (known after apply)
+      + website_url                        = (known after apply)
+    }
+
+  # awscc_s3_bucket.files will be created
+  + resource "awscc_s3_bucket" "files" {
+      + abac_status                        = (known after apply)
+      + accelerate_configuration           = (known after apply)
+      + access_control                     = (known after apply)
+      + analytics_configurations           = (known after apply)
+      + arn                                = (known after apply)
+      + bucket_encryption                  = (known after apply)
+      + bucket_name                        = "dv-islam-uzakov-3435-files"
+      + bucket_name_prefix                 = (known after apply)
+      + bucket_namespace                   = (known after apply)
+      + cors_configuration                 = (known after apply)
+      + default_storage_class              = (known after apply)
+      + domain_name                        = (known after apply)
+      + dual_stack_domain_name             = (known after apply)
+      + id                                 = (known after apply)
+      + intelligent_tiering_configurations = (known after apply)
+      + inventory_configurations           = (known after apply)
+      + lifecycle_configuration            = (known after apply)
+      + logging_configuration              = (known after apply)
+      + metadata_configuration             = (known after apply)
+      + metadata_table_configuration       = (known after apply)
+      + metrics_configurations             = (known after apply)
+      + notification_configuration         = (known after apply)
+      + object_lock_configuration          = (known after apply)
+      + object_lock_enabled                = (known after apply)
+      + ownership_controls                 = (known after apply)
+      + public_access_block_configuration  = (known after apply)
+      + regional_domain_name               = (known after apply)
+      + replication_configuration          = (known after apply)
+      + tags                               = [
+          + {
+              + key   = "Managed"
+              + value = "terraform"
+            },
+          + {
+              + key   = "Owner"
+              + value = "dv-islam-uzakov-3435"
+            },
+          + {
+              + key   = "Project"
+              + value = "css4003-final"
+            },
+        ]
+      + versioning_configuration           = (known after apply)
+      + website_configuration              = (known after apply)
+      + website_url                        = (known after apply)
+    }
+
+Plan: 45 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + agent_private_ip   = (known after apply)
+  + app_url            = (known after apply)
+  + backups_bucket     = "dv-islam-uzakov-3435-backups"
+  + ecr_repository_url = (known after apply)
+  + files_bucket       = "dv-islam-uzakov-3435-files"
+  + grafana_url        = (known after apply)
+  + log_group          = "/dv-islam-uzakov-3435/k8s/pods"
+  + server_private_ip  = (known after apply)
+  + server_public_ip   = (known after apply)
+  + ssm_prefix         = "/dv-islam-uzakov-3435"
+  + ssm_session_agent  = (known after apply)
+  + ssm_session_server = (known after apply)
+  + subnets            = {
+      + private = (known after apply)
+      + public  = (known after apply)
+    }
+  + vpc_id             = (known after apply)
+aws_ecr_repository.app: Creating...
+aws_ssm_parameter.k3s_token: Creating...
+aws_cloudwatch_log_group.pods: Creating...
+aws_ssm_parameter.secrets["grafana_admin"]: Creating...
+aws_ssm_parameter.secrets["mysql_admin"]: Creating...
+aws_ssm_parameter.secrets["mysql_app_ro"]: Creating...
+aws_ssm_parameter.secrets["mysql_root"]: Creating...
+aws_vpc.main: Creating...
+awscc_s3_bucket.backups: Creating...
+awscc_s3_bucket.files: Creating...
+aws_ecr_repository.app: Creation complete after 1s [id=dv-islam-uzakov-3435-campus-app]
+aws_ssm_parameter.secrets["mysql_exporter"]: Creating...
+aws_ssm_parameter.k3s_token: Creation complete after 1s [id=/dv-islam-uzakov-3435/k3s/node-token]
+aws_ssm_parameter.secrets["grafana_admin"]: Creation complete after 1s [id=/dv-islam-uzakov-3435/grafana/admin-password]
+aws_ssm_parameter.secrets["secret_key"]: Creating...
+aws_ssm_parameter.secrets["mysql_app_ro"]: Creation complete after 1s [id=/dv-islam-uzakov-3435/mysql/app-ro-password]
+aws_ssm_parameter.secrets["mysql_admin"]: Creation complete after 1s [id=/dv-islam-uzakov-3435/mysql/admin-password]
+aws_ssm_parameter.secrets["mysql_app_rw"]: Creating...
+aws_ecr_lifecycle_policy.app: Creating...
+aws_ssm_parameter.secrets["mysql_root"]: Creation complete after 1s [id=/dv-islam-uzakov-3435/mysql/root-password]
+aws_cloudwatch_log_group.pods: Creation complete after 1s [id=/dv-islam-uzakov-3435/k8s/pods]
+aws_ecr_lifecycle_policy.app: Creation complete after 1s [id=dv-islam-uzakov-3435-campus-app]
+aws_ssm_parameter.secrets["mysql_exporter"]: Creation complete after 1s [id=/dv-islam-uzakov-3435/mysql/exporter-password]
+aws_ssm_parameter.secrets["mysql_app_rw"]: Creation complete after 1s [id=/dv-islam-uzakov-3435/mysql/app-rw-password]
+aws_ssm_parameter.secrets["secret_key"]: Creation complete after 1s [id=/dv-islam-uzakov-3435/app/secret-key]
+aws_vpc.main: Still creating... [00m10s elapsed]
+awscc_s3_bucket.backups: Still creating... [00m10s elapsed]
+awscc_s3_bucket.files: Still creating... [00m10s elapsed]
+aws_vpc.main: Creation complete after 14s [id=vpc-023afb628dcc0281d]
+aws_internet_gateway.main: Creating...
+aws_subnet.private: Creating...
+aws_security_group.server: Creating...
+aws_security_group.agent: Creating...
+aws_subnet.public: Creating...
+aws_default_security_group.default: Creating...
+aws_internet_gateway.main: Creation complete after 2s [id=igw-078e1ad76d3070dad]
+aws_route_table.public: Creating...
+aws_subnet.private: Creation complete after 2s [id=subnet-050f404dc3687745a]
+aws_subnet.public: Creation complete after 2s [id=subnet-05508bb8f1f97c6ff]
+aws_route_table.public: Creation complete after 2s [id=rtb-0c05073acb8b2f12e]
+aws_route_table_association.public: Creating...
+aws_default_security_group.default: Creation complete after 4s [id=sg-0982f3ec72e7f7e91]
+aws_security_group.agent: Creation complete after 4s [id=sg-0185eeb0192956be6]
+aws_security_group.server: Creation complete after 4s [id=sg-0f0ad9e158da13d83]
+aws_vpc_security_group_egress_rule.agent_all: Creating...
+aws_vpc_security_group_ingress_rule.server_https: Creating...
+aws_vpc_security_group_ingress_rule.server_from_agent: Creating...
+aws_vpc_security_group_ingress_rule.agent_kubelet: Creating...
+aws_vpc_security_group_ingress_rule.agent_node_exporter: Creating...
+aws_vpc_security_group_ingress_rule.server_http: Creating...
+aws_instance.server: Creating...
+aws_vpc_security_group_egress_rule.agent_all: Creation complete after 1s [id=sgr-0f619c0d1799c54f8]
+aws_vpc_security_group_ingress_rule.server_https: Creation complete after 1s [id=sgr-09c7690a84e8f124c]
+aws_vpc_security_group_ingress_rule.agent_flannel: Creating...
+aws_vpc_security_group_egress_rule.server_all: Creating...
+aws_vpc_security_group_ingress_rule.server_from_agent: Creation complete after 1s [id=sgr-0d1d9d1a86a01b3bf]
+aws_vpc_security_group_ingress_rule.agent_node_exporter: Creation complete after 1s [id=sgr-06252f2ab162ccb34]
+aws_vpc_security_group_ingress_rule.agent_kubelet: Creation complete after 1s [id=sgr-01819dcc3bef817d3]
+aws_vpc_security_group_ingress_rule.server_http: Creation complete after 1s [id=sgr-064db30ebbe157e65]
+aws_vpc_security_group_ingress_rule.agent_flannel: Creation complete after 0s [id=sgr-04144efed26dc1884]
+aws_route_table_association.public: Creation complete after 1s [id=rtbassoc-0257ccbbfffd76ff4]
+aws_vpc_security_group_egress_rule.server_all: Creation complete after 1s [id=sgr-00a86ccf6e1d23b19]
+awscc_s3_bucket.files: Still creating... [00m20s elapsed]
+awscc_s3_bucket.backups: Still creating... [00m20s elapsed]
+awscc_s3_bucket.backups: Creation complete after 20s [id=dv-islam-uzakov-3435-backups]
+awscc_s3_bucket.files: Creation complete after 23s [id=dv-islam-uzakov-3435-files]
+data.aws_iam_policy_document.node: Reading...
+aws_s3_bucket_public_access_block.all["backups"]: Creating...
+aws_s3_bucket_server_side_encryption_configuration.all["files"]: Creating...
+aws_s3_bucket_versioning.all["files"]: Creating...
+aws_s3_bucket_public_access_block.all["files"]: Creating...
+aws_s3_bucket_server_side_encryption_configuration.all["backups"]: Creating...
+aws_s3_bucket_versioning.all["backups"]: Creating...
+data.aws_iam_policy_document.node: Read complete after 0s [id=2685346231]
+aws_s3_bucket_lifecycle_configuration.files: Creating...
+aws_s3_bucket_ownership_controls.all["files"]: Creating...
+aws_s3_bucket_lifecycle_configuration.backups: Creating...
+aws_s3_bucket_ownership_controls.all["files"]: Creation complete after 2s [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_ownership_controls.all["backups"]: Creating...
+aws_s3_bucket_public_access_block.all["backups"]: Creation complete after 2s [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_server_side_encryption_configuration.all["files"]: Creation complete after 2s [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_public_access_block.all["files"]: Creation complete after 2s [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_server_side_encryption_configuration.all["backups"]: Creation complete after 2s [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_ownership_controls.all["backups"]: Creation complete after 0s [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_versioning.all["backups"]: Creation complete after 3s [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_versioning.all["files"]: Creation complete after 4s [id=dv-islam-uzakov-3435-files]
+aws_instance.server: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.files: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m10s elapsed]
+aws_instance.server: Creation complete after 18s [id=i-0f7ede16040b87120]
+aws_eip.server: Creating...
+aws_route_table.private: Creating...
+aws_route_table.private: Creation complete after 3s [id=rtb-0330dfa3558dad10f]
+aws_route_table_association.private: Creating...
+aws_route_table_association.private: Creation complete after 1s [id=rtbassoc-0271def8f73f0f514]
+aws_instance.agent: Creating...
+aws_eip.server: Creation complete after 5s [id=eipalloc-0caf545c0bf527066]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m20s elapsed]
+aws_s3_bucket_lifecycle_configuration.files: Still creating... [00m20s elapsed]
+aws_instance.agent: Still creating... [00m10s elapsed]
+aws_s3_bucket_lifecycle_configuration.files: Still creating... [00m30s elapsed]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m30s elapsed]
+aws_instance.agent: Creation complete after 16s [id=i-0cfbe56ad6f4af549]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m40s elapsed]
+aws_s3_bucket_lifecycle_configuration.files: Still creating... [00m40s elapsed]
+aws_s3_bucket_lifecycle_configuration.files: Still creating... [00m50s elapsed]
+aws_s3_bucket_lifecycle_configuration.backups: Still creating... [00m50s elapsed]
+aws_s3_bucket_lifecycle_configuration.files: Creation complete after 59s [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_lifecycle_configuration.backups: Creation complete after 59s [id=dv-islam-uzakov-3435-backups]
+
+Apply complete! Resources: 45 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+agent_private_ip = "10.31.2.96"
+app_url = "http://app.54.144.231.16.nip.io"
+backups_bucket = "dv-islam-uzakov-3435-backups"
+ecr_repository_url = "505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app"
+files_bucket = "dv-islam-uzakov-3435-files"
+grafana_url = "http://grafana.54.144.231.16.nip.io"
+log_group = "/dv-islam-uzakov-3435/k8s/pods"
+server_private_ip = "10.31.1.150"
+server_public_ip = "54.144.231.16"
+ssm_prefix = "/dv-islam-uzakov-3435"
+ssm_session_agent = "aws ssm start-session --target i-0cfbe56ad6f4af549 --region us-east-1"
+ssm_session_server = "aws ssm start-session --target i-0f7ede16040b87120 --region us-east-1"
+subnets = {
+  "private" = "subnet-050f404dc3687745a 10.31.2.0/24"
+  "public" = "subnet-05508bb8f1f97c6ff 10.31.1.0/24"
+}
+vpc_id = "vpc-023afb628dcc0281d"
+exit=0
+== 2026-12-19T02:18:07Z apply finished

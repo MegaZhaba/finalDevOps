@@ -1,0 +1,122 @@
+
+══════ 2. Before: nodes, pods, Traefik replicas ══════
+[k3s server via SSM] nodes
+
+$ kubectl get nodes -o wide -L role
+NAME                          STATUS   ROLES           AGE   VERSION         INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION   CONTAINER-RUNTIME          ROLE
+dv-islam-uzakov-3435-agent    Ready    <none>          10m   v1.34.13+k3s1   10.31.2.96    <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws   containerd://2.2.10-k3s1   db
+dv-islam-uzakov-3435-server   Ready    control-plane   10m   v1.34.13+k3s1   10.31.1.150   <none>        Ubuntu 24.04.5 LTS   7.0.0-1021-aws   containerd://2.2.10-k3s1   server
+$ kubectl get deploy,sts,svc,ingress,hpa,pvc,cronjob -n campus
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/campus-app   2/2     2            2           2m53s
+
+NAME                     READY   AGE
+statefulset.apps/mysql   1/1     2m53s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
+service/campus-app       ClusterIP   10.43.247.47    <none>        80/TCP              2m53s
+service/mysql            ClusterIP   10.43.235.118   <none>        3306/TCP,9104/TCP   2m53s
+service/mysql-headless   ClusterIP   None            <none>        3306/TCP            2m53s
+
+NAME                                   CLASS     HOSTS   ADDRESS                  PORTS   AGE
+ingress.networking.k8s.io/campus-app   traefik   *       10.31.1.150,10.31.2.96   80      2m52s
+
+NAME                                             REFERENCE               TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/campus-app   Deployment/campus-app   cpu: 3%/70%   2         6         2          2m53s
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-mysql-0   Bound    pvc-13a56147-057b-41b0-8c63-e37a5ba6d781   5Gi        RWO            local-path     <unset>                 2m53s
+
+NAME                         SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/mysql-backup   57 1 * * *   Etc/UTC    False     0        <none>          2m53s
+$ kubectl -n campus get pods -o wide
+NAME                          READY   STATUS    RESTARTS        AGE     IP           NODE                          NOMINATED NODE   READINESS GATES
+campus-app-7448f87799-2m5sm   1/1     Running   2 (2m4s ago)    2m53s   10.42.0.21   dv-islam-uzakov-3435-server   <none>           <none>
+campus-app-7448f87799-qrgn2   1/1     Running   2 (2m20s ago)   2m53s   10.42.1.8    dv-islam-uzakov-3435-agent    <none>           <none>
+mysql-0                       2/2     Running   0               2m53s   10.42.1.9    dv-islam-uzakov-3435-agent    <none>           <none>
+$ kubectl -n kube-system get deploy traefik; kubectl -n kube-system get pdb traefik
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+traefik   2/2     2            2           10m
+NAME      MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+traefik   1               N/A               1                     7m3s
+$ kubectl -n campus rollout history deploy/campus-app
+deployment.apps/campus-app 
+REVISION  CHANGE-CAUSE
+1         deploy 4efddded5e5299ac7990ec15285770858118e3be by MegaZhaba
+
+
+
+
+
+══════ 7. Drain the server node while 10 clients load the app from this laptop ══════
+[k3s server via SSM] drain
+
+$ kubectl drain dv-islam-uzakov-3435-server --ignore-daemonsets --delete-emptydir-data --timeout=180s
+node/dv-islam-uzakov-3435-server cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/svclb-traefik-7b3c2343-b5zq5, logging/fluent-bit-4j5w5, monitoring/kps-prometheus-node-exporter-svfbm
+evicting pod monitoring/prometheus-kps-kube-prometheus-stack-prometheus-0
+evicting pod kube-system/helm-install-traefik-p5c5w
+evicting pod campus/campus-app-7448f87799-2m5sm
+evicting pod external-secrets/external-secrets-94449cfdc-6q2r4
+evicting pod external-secrets/external-secrets-cert-controller-7bc8bb8f46-hvcx2
+evicting pod external-secrets/external-secrets-webhook-5686d4955c-79r6q
+evicting pod kube-system/coredns-5688c889c9-8vk9t
+evicting pod kube-system/helm-install-traefik-crd-bgfd9
+evicting pod monitoring/alertmanager-kps-kube-prometheus-stack-alertmanager-0
+evicting pod kube-system/local-path-provisioner-7444bddfdf-bppqm
+evicting pod kube-system/metrics-server-74c8c4d68b-5cmfz
+evicting pod kube-system/traefik-d9dcdf6d7-v92sn
+evicting pod monitoring/kps-kube-prometheus-stack-operator-554cc4cbfc-hqz25
+evicting pod monitoring/kps-grafana-7b5c98cc7-hgmm5
+evicting pod monitoring/kps-kube-state-metrics-7bcfb7d69f-gjz85
+pod/helm-install-traefik-p5c5w evicted
+pod/helm-install-traefik-crd-bgfd9 evicted
+I1219 02:29:14.581243   12693 request.go:752] "Waited before sending request" delay="1.077846918s" reason="client-side throttling, not priority and fairness" verb="GET" URL="https://127.0.0.1:6443/api/v1/namespaces/external-secrets/pods/external-secrets-webhook-5686d4955c-79r6q"
+pod/local-path-provisioner-7444bddfdf-bppqm evicted
+pod/external-secrets-webhook-5686d4955c-79r6q evicted
+pod/alertmanager-kps-kube-prometheus-stack-alertmanager-0 evicted
+pod/coredns-5688c889c9-8vk9t evicted
+pod/kps-kube-prometheus-stack-operator-554cc4cbfc-hqz25 evicted
+pod/kps-grafana-7b5c98cc7-hgmm5 evicted
+pod/traefik-d9dcdf6d7-v92sn evicted
+pod/metrics-server-74c8c4d68b-5cmfz evicted
+pod/external-secrets-94449cfdc-6q2r4 evicted
+pod/external-secrets-cert-controller-7bc8bb8f46-hvcx2 evicted
+pod/kps-kube-state-metrics-7bcfb7d69f-gjz85 evicted
+pod/prometheus-kps-kube-prometheus-stack-prometheus-0 evicted
+pod/campus-app-7448f87799-2m5sm evicted
+node/dv-islam-uzakov-3435-server drained
+$ kubectl -n campus get pods -o wide; kubectl -n kube-system get pods -l app.kubernetes.io/name=traefik -o wide
+NAME                          READY   STATUS    RESTARTS        AGE    IP           NODE                         NOMINATED NODE   READINESS GATES
+campus-app-7448f87799-76ct9   0/1     Running   0               5s     10.42.1.17   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-7448f87799-qrgn2   1/1     Running   2 (2m36s ago)   3m9s   10.42.1.8    dv-islam-uzakov-3435-agent   <none>           <none>
+mysql-0                       2/2     Running   0               3m9s   10.42.1.9    dv-islam-uzakov-3435-agent   <none>           <none>
+NAME                      READY   STATUS    RESTARTS   AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
+traefik-d9dcdf6d7-kd489   1/1     Running   0          7m12s   10.42.1.4    dv-islam-uzakov-3435-agent   <none>           <none>
+traefik-d9dcdf6d7-nvl67   0/1     Running   0          6s      10.42.1.16   dv-islam-uzakov-3435-agent   <none>           <none>
+
+
+
+$ curl -s http://app.54.144.231.16.nip.io/info | jq -c '{version, pod: .hostname}'
+{"version":"4efddded5e5299ac7990ec15285770858118e3be","pod":"campus-app-7448f87799-qrgn2"}
+waiting for load.sh...
+load.sh result:
+load: http://app.54.144.231.16.nip.io/api/items for 120s with 10 workers
+requests:     2614 (21/s)
+  HTTP 000: 58
+  HTTP 200: 2555
+  HTTP 500: 1
+non-2xx: 59
+[k3s server via SSM] uncordon
+
+$ kubectl uncordon dv-islam-uzakov-3435-server
+node/dv-islam-uzakov-3435-server uncordoned
+$ kubectl get nodes
+NAME                          STATUS   ROLES           AGE   VERSION
+dv-islam-uzakov-3435-agent    Ready    <none>          12m   v1.34.13+k3s1
+dv-islam-uzakov-3435-server   Ready    control-plane   12m   v1.34.13+k3s1
+
+
+
+$ curl -s http://app.54.144.231.16.nip.io/readyz
+{"ready":true,"checks":{"db":true,"storage":true}}

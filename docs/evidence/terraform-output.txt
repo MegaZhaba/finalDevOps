@@ -1,0 +1,17 @@
+agent_private_ip = "10.31.2.159"
+app_url = "http://app.54.146.85.93.nip.io"
+backups_bucket = "dv-islam-uzakov-3435-backups"
+ecr_repository_url = "505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app"
+files_bucket = "dv-islam-uzakov-3435-files"
+grafana_url = "http://grafana.54.146.85.93.nip.io"
+log_group = "/dv-islam-uzakov-3435/k8s/pods"
+server_private_ip = "10.31.1.125"
+server_public_ip = "54.146.85.93"
+ssm_prefix = "/dv-islam-uzakov-3435"
+ssm_session_agent = "aws ssm start-session --target i-046dc4916d24373b7 --region us-east-1"
+ssm_session_server = "aws ssm start-session --target i-0e0061af3159a3b9c --region us-east-1"
+subnets = {
+  "private" = "subnet-093548ce33c126158 10.31.2.0/24"
+  "public" = "subnet-032ad7eab1e15ac68 10.31.1.0/24"
+}
+vpc_id = "vpc-008d53dfc045ed6a9"

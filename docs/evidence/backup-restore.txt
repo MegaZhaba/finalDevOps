@@ -1,0 +1,35 @@
+
+══════ 12. Backup to S3 + restore ══════
+$ curl -s 'http://app.54.146.85.93.nip.io/api/items?limit=100' | jq -c '[.[] | .part_number]'
+["MOT-NEMA17-42","SRV-MG996R","ESC-30A","SRV-MG996R","MOT-NEMA17-42","SRV-MG996R","ESC-30A"]
+[k3s server via SSM] backup
+
+$ kubectl -n campus create job --from=cronjob/mysql-backup backup-now-014829
+job.batch/backup-now-014829 created
+$ kubectl -n campus wait --for=condition=complete job/backup-now-014829 --timeout=240s
+job.batch/backup-now-014829 condition met
+$ kubectl -n campus logs job/backup-now-014829 --all-containers | tail -4
+2026-12-19T01:48:30Z backup: dumping campus from mysql.campus.svc.cluster.local as admin
+2026-12-19T01:48:31Z backup: dump ok: /backup/campus-20261219T014830Z.sql.gz (4.0K)
+2026-12-19T01:48:40Z backup: uploading /backup/campus-20261219T014830Z.sql.gz -> s3://dv-islam-uzakov-3435-backups/mysql/campus-20261219T014830Z.sql.gz
+2026-12-19T01:48:43Z backup: upload ok: s3://dv-islam-uzakov-3435-backups/mysql/campus-20261219T014830Z.sql.gz
+$ aws s3 ls s3://dv-islam-uzakov-3435-backups/mysql/
+2026-12-19 00:44:21       1032 campus-20261219T004409Z.sql.gz
+2026-12-19 01:48:42       1076 campus-20261219T014830Z.sql.gz
+
+
+
+deleting every item through the API...
+$ curl -s 'http://app.54.146.85.93.nip.io/api/items?limit=100' | jq length
+0
+[k3s server via SSM] restore
+
+$ ops/restore.sh latest -y
+downloading s3://dv-islam-uzakov-3435-backups/mysql/campus-20261219T014830Z.sql.gz
+restoring into campus/mysql-0 as admin
+restore ok: campus.items has 7 rows
+
+
+
+$ curl -s 'http://app.54.146.85.93.nip.io/api/items?limit=100' | jq -c '[.[] | .part_number]'
+["MOT-NEMA17-42","SRV-MG996R","ESC-30A","SRV-MG996R","MOT-NEMA17-42","SRV-MG996R","ESC-30A"]

@@ -1,0 +1,21 @@
+$ kubectl -n campus get cronjob,jobs
+NAME                         SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/mysql-backup   57 1 * * *   Etc/UTC    False     0        11m             111m
+
+NAME                                     STATUS     COMPLETIONS   DURATION   AGE
+job.batch/backup-before-rebuild-020744   Complete   1/1           9s         32s
+job.batch/backup-now-014829              Complete   1/1           16s        19m
+job.batch/mysql-backup-29960757          Complete   1/1           8s         11m
+
+$ kubectl -n campus logs job.batch/mysql-backup-29960757
+2026-12-19T01:57:00Z backup: dumping campus from mysql.campus.svc.cluster.local as admin
+2026-12-19T01:57:01Z backup: dump ok: /backup/campus-20261219T015700Z.sql.gz (4.0K)
+2026-12-19T01:57:02Z backup: uploading /backup/campus-20261219T015700Z.sql.gz -> s3://dv-islam-uzakov-3435-backups/mysql/campus-20261219T015700Z.sql.gz
+2026-12-19T01:57:06Z backup: upload ok: s3://dv-islam-uzakov-3435-backups/mysql/campus-20261219T015700Z.sql.gz
+
+$ aws s3 ls s3://dv-islam-uzakov-3435-backups/mysql/
+2026-12-19 00:44:21       1032 campus-20261219T004409Z.sql.gz
+2026-12-19 01:48:42       1076 campus-20261219T014830Z.sql.gz
+2026-12-19 01:57:05       1089 campus-20261219T015700Z.sql.gz
+2026-12-19 02:07:50       1090 campus-20261219T020745Z.sql.gz
+

@@ -1,0 +1,12 @@
+install	Run actions/checkout@v4	2026-12-19T00:12:35.9964622Z ##[group]Removing previously created refs, to avoid conflicts
+install	Run ops/platform-install.sh	2026-12-19T00:12:41.8497541Z NAME: external-secrets
+install	Run ops/platform-install.sh	2026-12-19T00:12:41.8574444Z STATUS: deployed
+install	Run ops/platform-install.sh	2026-12-19T00:12:42.3883184Z namespace/monitoring created
+install	Run ops/platform-install.sh	2026-12-19T00:12:42.4793493Z clustersecretstore.external-secrets.io/aws-ssm created
+install	Run ops/platform-install.sh	2026-12-19T00:12:42.5075650Z externalsecret.external-secrets.io/grafana-secrets created
+install	Run ops/platform-install.sh	2026-12-19T00:12:42.9710684Z clustersecretstore.external-secrets.io/aws-ssm condition met
+install	Run ops/platform-install.sh	2026-12-19T00:12:43.4602690Z externalsecret.external-secrets.io/grafana-secrets condition met
+install	Run ops/platform-install.sh	2026-12-19T00:14:02.5502659Z NAME: kps
+install	Run ops/platform-install.sh	2026-12-19T00:14:02.5555088Z STATUS: deployed
+install	Run ops/platform-install.sh	2026-12-19T00:14:09.7384735Z NAME: fluent-bit
+install	Run ops/platform-install.sh	2026-12-19T00:14:09.7386972Z STATUS: deployed

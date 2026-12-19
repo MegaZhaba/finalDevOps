@@ -1,0 +1,12 @@
+-------------------------------------------------------------------
+|                       GetParametersByPath                       |
++-------------------------------------------------+---------------+
+|  /dv-islam-uzakov-3435/app/secret-key           |  SecureString |
+|  /dv-islam-uzakov-3435/grafana/admin-password   |  SecureString |
+|  /dv-islam-uzakov-3435/k3s/node-token           |  SecureString |
+|  /dv-islam-uzakov-3435/mysql/admin-password     |  SecureString |
+|  /dv-islam-uzakov-3435/mysql/app-ro-password    |  SecureString |
+|  /dv-islam-uzakov-3435/mysql/app-rw-password    |  SecureString |
+|  /dv-islam-uzakov-3435/mysql/exporter-password  |  SecureString |
+|  /dv-islam-uzakov-3435/mysql/root-password      |  SecureString |
++-------------------------------------------------+---------------+

@@ -1,0 +1,10 @@
+NAME                          STATUS   ROLES           AGE   VERSION
+dv-islam-uzakov-3435-agent    Ready    <none>          12m   v1.34.13+k3s1
+dv-islam-uzakov-3435-server   Ready    control-plane   13m   v1.34.13+k3s1
+NAME                          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dv-islam-uzakov-3435-agent    234m         11%      1365Mi          109%        
+dv-islam-uzakov-3435-server   334m         16%      1691Mi          53%         
+all-running
+default            13m         Normal    NodeHasNoDiskPressure            node/dv-islam-uzakov-3435-server                                  Node dv-islam-uzakov
+default            12m         Normal    NodeHasNoDiskPressure            node/dv-islam-uzakov-3435-agent                                   Node dv-islam-uzakov
+

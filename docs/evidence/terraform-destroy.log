@@ -1,0 +1,1508 @@
+== 2026-12-19T02:11:58Z empty buckets (docs/COST.md teardown)
+dv-islam-uzakov-3435-backups: 4 object versions
+4
+dv-islam-uzakov-3435-files: 0 object versions
+== 2026-12-19T02:12:02Z terraform destroy
+data.aws_iam_policy_document.assume_ec2: Reading...
+data.aws_caller_identity.current: Reading...
+aws_vpc.main: Refreshing state... [id=vpc-008d53dfc045ed6a9]
+aws_ssm_parameter.secrets["mysql_app_rw"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/app-rw-password]
+aws_ssm_parameter.secrets["mysql_app_ro"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/app-ro-password]
+aws_cloudwatch_log_group.pods: Refreshing state... [id=/dv-islam-uzakov-3435/k8s/pods]
+aws_ssm_parameter.k3s_token: Refreshing state... [id=/dv-islam-uzakov-3435/k3s/node-token]
+aws_ssm_parameter.secrets["mysql_exporter"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/exporter-password]
+aws_ssm_parameter.secrets["secret_key"]: Refreshing state... [id=/dv-islam-uzakov-3435/app/secret-key]
+aws_ssm_parameter.secrets["mysql_root"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/root-password]
+data.aws_iam_policy_document.assume_ec2: Read complete after 0s [id=2851119427]
+aws_ssm_parameter.secrets["mysql_admin"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/admin-password]
+data.aws_caller_identity.current: Read complete after 1s [id=505826033335]
+aws_ssm_parameter.secrets["grafana_admin"]: Refreshing state... [id=/dv-islam-uzakov-3435/grafana/admin-password]
+data.aws_ami.ubuntu: Reading...
+data.aws_availability_zones.available: Reading...
+aws_ecr_repository.app: Refreshing state... [id=dv-islam-uzakov-3435-campus-app]
+data.aws_iam_instance_profile.lab[0]: Reading...
+awscc_s3_bucket.files: Refreshing state... [id=dv-islam-uzakov-3435-files]
+awscc_s3_bucket.backups: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+data.aws_availability_zones.available: Read complete after 0s [id=us-east-1]
+data.aws_ami.ubuntu: Read complete after 2s [id=ami-0bc61800db4b2b4d5]
+data.aws_iam_instance_profile.lab[0]: Read complete after 1s [id=AIPAXLRMUX23XPUP2UG6B]
+aws_ecr_lifecycle_policy.app: Refreshing state... [id=dv-islam-uzakov-3435-campus-app]
+aws_s3_bucket_public_access_block.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_versioning.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_ownership_controls.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_server_side_encryption_configuration.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_public_access_block.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_server_side_encryption_configuration.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_versioning.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+data.aws_iam_policy_document.node: Reading...
+data.aws_iam_policy_document.node: Read complete after 0s [id=2685346231]
+aws_s3_bucket_ownership_controls.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_lifecycle_configuration.backups: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_lifecycle_configuration.files: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_subnet.public: Refreshing state... [id=subnet-032ad7eab1e15ac68]
+aws_default_security_group.default: Refreshing state... [id=sg-0497eea88ce7d3d88]
+aws_internet_gateway.main: Refreshing state... [id=igw-0e416ae60060147d7]
+aws_security_group.agent: Refreshing state... [id=sg-0398f6a3070b3e48b]
+aws_security_group.server: Refreshing state... [id=sg-06f199a0aaa58d4ea]
+aws_subnet.private: Refreshing state... [id=subnet-093548ce33c126158]
+aws_route_table.public: Refreshing state... [id=rtb-07fbe4a25d68b1a9b]
+aws_vpc_security_group_egress_rule.agent_all: Refreshing state... [id=sgr-03d6e3624ea67d2ed]
+aws_vpc_security_group_ingress_rule.server_from_agent: Refreshing state... [id=sgr-06c1238841ff18bba]
+aws_vpc_security_group_ingress_rule.server_http: Refreshing state... [id=sgr-0a7c1b19b9c320a01]
+aws_instance.server: Refreshing state... [id=i-0e0061af3159a3b9c]
+aws_vpc_security_group_ingress_rule.agent_flannel: Refreshing state... [id=sgr-0bb4285fd42ca25d7]
+aws_vpc_security_group_ingress_rule.server_https: Refreshing state... [id=sgr-0c1423d30253ea0c5]
+aws_vpc_security_group_ingress_rule.agent_node_exporter: Refreshing state... [id=sgr-0265ff0552b092b9e]
+aws_vpc_security_group_egress_rule.server_all: Refreshing state... [id=sgr-0abb4756efbd0a421]
+aws_vpc_security_group_ingress_rule.agent_kubelet: Refreshing state... [id=sgr-084043b5db5c60881]
+aws_route_table_association.public: Refreshing state... [id=rtbassoc-06b1f5824c7d93077]
+aws_eip.server: Refreshing state... [id=eipalloc-0d47291d3044f6755]
+aws_route_table.private: Refreshing state... [id=rtb-012d30f0ff092da93]
+aws_route_table_association.private: Refreshing state... [id=rtbassoc-0f8251b79b05a6c68]
+aws_instance.agent: Refreshing state... [id=i-046dc4916d24373b7]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # aws_cloudwatch_log_group.pods will be destroyed
+  - resource "aws_cloudwatch_log_group" "pods" {
+      - arn               = "arn:aws:logs:us-east-1:505826033335:log-group:/dv-islam-uzakov-3435/k8s/pods" -> null
+      - id                = "/dv-islam-uzakov-3435/k8s/pods" -> null
+      - log_group_class   = "STANDARD" -> null
+      - name              = "/dv-islam-uzakov-3435/k8s/pods" -> null
+      - retention_in_days = 14 -> null
+      - skip_destroy      = false -> null
+      - tags              = {} -> null
+      - tags_all          = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # aws_default_security_group.default will be destroyed
+  - resource "aws_default_security_group" "default" {
+      - arn                    = "arn:aws:ec2:us-east-1:505826033335:security-group/sg-0497eea88ce7d3d88" -> null
+      - description            = "default VPC security group" -> null
+      - egress                 = [] -> null
+      - id                     = "sg-0497eea88ce7d3d88" -> null
+      - ingress                = [] -> null
+      - name                   = "default" -> null
+      - owner_id               = "505826033335" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "dv-islam-uzakov-3435-default-locked"
+        } -> null
+      - tags_all               = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-default-locked"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - vpc_id                 = "vpc-008d53dfc045ed6a9" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ecr_lifecycle_policy.app will be destroyed
+  - resource "aws_ecr_lifecycle_policy" "app" {
+      - id          = "dv-islam-uzakov-3435-campus-app" -> null
+      - policy      = jsonencode(
+            {
+              - rules = [
+                  - {
+                      - action       = {
+                          - type = "expire"
+                        }
+                      - description  = "keep semver release images (v*) - last 20"
+                      - rulePriority = 1
+                      - selection    = {
+                          - countNumber   = 20
+                          - countType     = "imageCountMoreThan"
+                          - tagPrefixList = [
+                              - "v",
+                            ]
+                          - tagStatus     = "tagged"
+                        }
+                    },
+                  - {
+                      - action       = {
+                          - type = "expire"
+                        }
+                      - description  = "keep the last 30 images of any other tag (git SHAs)"
+                      - rulePriority = 2
+                      - selection    = {
+                          - countNumber = 30
+                          - countType   = "imageCountMoreThan"
+                          - tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        ) -> null
+      - registry_id = "505826033335" -> null
+      - repository  = "dv-islam-uzakov-3435-campus-app" -> null
+    }
+
+  # aws_ecr_repository.app will be destroyed
+  - resource "aws_ecr_repository" "app" {
+      - arn                  = "arn:aws:ecr:us-east-1:505826033335:repository/dv-islam-uzakov-3435-campus-app" -> null
+      - force_delete         = true -> null
+      - id                   = "dv-islam-uzakov-3435-campus-app" -> null
+      - image_tag_mutability = "IMMUTABLE" -> null
+      - name                 = "dv-islam-uzakov-3435-campus-app" -> null
+      - registry_id          = "505826033335" -> null
+      - repository_url       = "505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app" -> null
+      - tags                 = {} -> null
+      - tags_all             = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+
+      - encryption_configuration {
+          - encryption_type = "AES256" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - image_scanning_configuration {
+          - scan_on_push = true -> null
+        }
+    }
+
+  # aws_eip.server will be destroyed
+  - resource "aws_eip" "server" {
+      - allocation_id            = "eipalloc-0d47291d3044f6755" -> null
+      - arn                      = "arn:aws:ec2:us-east-1:505826033335:elastic-ip/eipalloc-0d47291d3044f6755" -> null
+      - association_id           = "eipassoc-041707aef9b5bd160" -> null
+      - domain                   = "vpc" -> null
+      - id                       = "eipalloc-0d47291d3044f6755" -> null
+      - instance                 = "i-0e0061af3159a3b9c" -> null
+      - network_border_group     = "us-east-1" -> null
+      - network_interface        = "eni-0e999cab05dc4c8c5" -> null
+      - private_dns              = "ip-10-31-1-125.ec2.internal" -> null
+      - private_ip               = "10.31.1.125" -> null
+      - public_dns               = "ec2-54-146-85-93.compute-1.amazonaws.com" -> null
+      - public_ip                = "54.146.85.93" -> null
+      - public_ipv4_pool         = "amazon" -> null
+      - tags                     = {
+          - "Name" = "dv-islam-uzakov-3435-eip-server"
+        } -> null
+      - tags_all                 = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-eip-server"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - vpc                      = true -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_instance.agent will be destroyed
+  - resource "aws_instance" "agent" {
+      - ami                                  = "ami-0bc61800db4b2b4d5" -> null
+      - arn                                  = "arn:aws:ec2:us-east-1:505826033335:instance/i-046dc4916d24373b7" -> null
+      - associate_public_ip_address          = false -> null
+      - availability_zone                    = "us-east-1a" -> null
+      - cpu_core_count                       = 1 -> null
+      - cpu_threads_per_core                 = 2 -> null
+      - disable_api_stop                     = false -> null
+      - disable_api_termination              = false -> null
+      - ebs_optimized                        = true -> null
+      - get_password_data                    = false -> null
+      - hibernation                          = false -> null
+      - iam_instance_profile                 = "LabInstanceProfile" -> null
+      - id                                   = "i-046dc4916d24373b7" -> null
+      - instance_initiated_shutdown_behavior = "stop" -> null
+      - instance_state                       = "running" -> null
+      - instance_type                        = "t3.small" -> null
+      - ipv6_address_count                   = 0 -> null
+      - ipv6_addresses                       = [] -> null
+      - monitoring                           = false -> null
+      - placement_partition_number           = 0 -> null
+      - primary_network_interface_id         = "eni-0835d3bc4fc2c7806" -> null
+      - private_dns                          = "ip-10-31-2-159.ec2.internal" -> null
+      - private_ip                           = "10.31.2.159" -> null
+      - secondary_private_ips                = [] -> null
+      - security_groups                      = [] -> null
+      - source_dest_check                    = true -> null
+      - subnet_id                            = "subnet-093548ce33c126158" -> null
+      - tags                                 = {
+          - "Name" = "dv-islam-uzakov-3435-k3s-agent"
+          - "Role" = "agent"
+        } -> null
+      - tags_all                             = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-k3s-agent"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+          - "Role"    = "agent"
+        } -> null
+      - tenancy                              = "default" -> null
+      - user_data                            = "e90b1cd24d59d162b19196b217402ed02e25575d" -> null
+      - user_data_replace_on_change          = true -> null
+      - vpc_security_group_ids               = [
+          - "sg-0398f6a3070b3e48b",
+        ] -> null
+        # (9 unchanged attributes hidden)
+
+      - capacity_reservation_specification {
+          - capacity_reservation_preference = "open" -> null
+        }
+
+      - cpu_options {
+          - core_count       = 1 -> null
+          - threads_per_core = 2 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - credit_specification {
+          - cpu_credits = "unlimited" -> null
+        }
+
+      - enclave_options {
+          - enabled = false -> null
+        }
+
+      - maintenance_options {
+          - auto_recovery = "default" -> null
+        }
+
+      - metadata_options {
+          - http_endpoint               = "enabled" -> null
+          - http_protocol_ipv6          = "disabled" -> null
+          - http_put_response_hop_limit = 2 -> null
+          - http_tokens                 = "required" -> null
+          - instance_metadata_tags      = "disabled" -> null
+        }
+
+      - private_dns_name_options {
+          - enable_resource_name_dns_a_record    = false -> null
+          - enable_resource_name_dns_aaaa_record = false -> null
+          - hostname_type                        = "ip-name" -> null
+        }
+
+      - root_block_device {
+          - delete_on_termination = true -> null
+          - device_name           = "/dev/sda1" -> null
+          - encrypted             = true -> null
+          - iops                  = 3000 -> null
+          - kms_key_id            = "arn:aws:kms:us-east-1:505826033335:key/ef8407b7-e931-4adb-9e82-a2383d864a3b" -> null
+          - tags                  = {} -> null
+          - tags_all              = {
+              - "Managed" = "terraform"
+              - "Owner"   = "dv-islam-uzakov-3435"
+              - "Project" = "css4003-final"
+            } -> null
+          - throughput            = 125 -> null
+          - volume_id             = "vol-0d7e7538625785de3" -> null
+          - volume_size           = 20 -> null
+          - volume_type           = "gp3" -> null
+        }
+    }
+
+  # aws_instance.server will be destroyed
+  - resource "aws_instance" "server" {
+      - ami                                  = "ami-0bc61800db4b2b4d5" -> null
+      - arn                                  = "arn:aws:ec2:us-east-1:505826033335:instance/i-0e0061af3159a3b9c" -> null
+      - associate_public_ip_address          = true -> null
+      - availability_zone                    = "us-east-1a" -> null
+      - cpu_core_count                       = 1 -> null
+      - cpu_threads_per_core                 = 2 -> null
+      - disable_api_stop                     = false -> null
+      - disable_api_termination              = false -> null
+      - ebs_optimized                        = true -> null
+      - get_password_data                    = false -> null
+      - hibernation                          = false -> null
+      - iam_instance_profile                 = "LabInstanceProfile" -> null
+      - id                                   = "i-0e0061af3159a3b9c" -> null
+      - instance_initiated_shutdown_behavior = "stop" -> null
+      - instance_state                       = "running" -> null
+      - instance_type                        = "t3.medium" -> null
+      - ipv6_address_count                   = 0 -> null
+      - ipv6_addresses                       = [] -> null
+      - monitoring                           = false -> null
+      - placement_partition_number           = 0 -> null
+      - primary_network_interface_id         = "eni-0e999cab05dc4c8c5" -> null
+      - private_dns                          = "ip-10-31-1-125.ec2.internal" -> null
+      - private_ip                           = "10.31.1.125" -> null
+      - public_dns                           = "ec2-54-146-85-93.compute-1.amazonaws.com" -> null
+      - public_ip                            = "54.146.85.93" -> null
+      - secondary_private_ips                = [] -> null
+      - security_groups                      = [] -> null
+      - source_dest_check                    = false -> null
+      - subnet_id                            = "subnet-032ad7eab1e15ac68" -> null
+      - tags                                 = {
+          - "Name" = "dv-islam-uzakov-3435-k3s-server"
+          - "Role" = "server"
+        } -> null
+      - tags_all                             = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-k3s-server"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+          - "Role"    = "server"
+        } -> null
+      - tenancy                              = "default" -> null
+      - user_data                            = "869d62fd817b24a65d923063dbefde3219a31947" -> null
+      - user_data_replace_on_change          = true -> null
+      - vpc_security_group_ids               = [
+          - "sg-06f199a0aaa58d4ea",
+        ] -> null
+        # (7 unchanged attributes hidden)
+
+      - capacity_reservation_specification {
+          - capacity_reservation_preference = "open" -> null
+        }
+
+      - cpu_options {
+          - core_count       = 1 -> null
+          - threads_per_core = 2 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - credit_specification {
+          - cpu_credits = "unlimited" -> null
+        }
+
+      - enclave_options {
+          - enabled = false -> null
+        }
+
+      - maintenance_options {
+          - auto_recovery = "default" -> null
+        }
+
+      - metadata_options {
+          - http_endpoint               = "enabled" -> null
+          - http_protocol_ipv6          = "disabled" -> null
+          - http_put_response_hop_limit = 2 -> null
+          - http_tokens                 = "required" -> null
+          - instance_metadata_tags      = "disabled" -> null
+        }
+
+      - private_dns_name_options {
+          - enable_resource_name_dns_a_record    = false -> null
+          - enable_resource_name_dns_aaaa_record = false -> null
+          - hostname_type                        = "ip-name" -> null
+        }
+
+      - root_block_device {
+          - delete_on_termination = true -> null
+          - device_name           = "/dev/sda1" -> null
+          - encrypted             = true -> null
+          - iops                  = 3000 -> null
+          - kms_key_id            = "arn:aws:kms:us-east-1:505826033335:key/ef8407b7-e931-4adb-9e82-a2383d864a3b" -> null
+          - tags                  = {} -> null
+          - tags_all              = {
+              - "Managed" = "terraform"
+              - "Owner"   = "dv-islam-uzakov-3435"
+              - "Project" = "css4003-final"
+            } -> null
+          - throughput            = 125 -> null
+          - volume_id             = "vol-0948b5c3c82e4c34a" -> null
+          - volume_size           = 30 -> null
+          - volume_type           = "gp3" -> null
+        }
+    }
+
+  # aws_internet_gateway.main will be destroyed
+  - resource "aws_internet_gateway" "main" {
+      - arn      = "arn:aws:ec2:us-east-1:505826033335:internet-gateway/igw-0e416ae60060147d7" -> null
+      - id       = "igw-0e416ae60060147d7" -> null
+      - owner_id = "505826033335" -> null
+      - tags     = {
+          - "Name" = "dv-islam-uzakov-3435-igw"
+        } -> null
+      - tags_all = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-igw"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - vpc_id   = "vpc-008d53dfc045ed6a9" -> null
+    }
+
+  # aws_route_table.private will be destroyed
+  - resource "aws_route_table" "private" {
+      - arn              = "arn:aws:ec2:us-east-1:505826033335:route-table/rtb-012d30f0ff092da93" -> null
+      - id               = "rtb-012d30f0ff092da93" -> null
+      - owner_id         = "505826033335" -> null
+      - propagating_vgws = [] -> null
+      - route            = [
+          - {
+              - cidr_block                 = "0.0.0.0/0"
+              - network_interface_id       = "eni-0e999cab05dc4c8c5"
+                # (11 unchanged attributes hidden)
+            },
+        ] -> null
+      - tags             = {
+          - "Name" = "dv-islam-uzakov-3435-rt-private"
+        } -> null
+      - tags_all         = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-rt-private"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - vpc_id           = "vpc-008d53dfc045ed6a9" -> null
+    }
+
+  # aws_route_table.public will be destroyed
+  - resource "aws_route_table" "public" {
+      - arn              = "arn:aws:ec2:us-east-1:505826033335:route-table/rtb-07fbe4a25d68b1a9b" -> null
+      - id               = "rtb-07fbe4a25d68b1a9b" -> null
+      - owner_id         = "505826033335" -> null
+      - propagating_vgws = [] -> null
+      - route            = [
+          - {
+              - cidr_block                 = "0.0.0.0/0"
+              - gateway_id                 = "igw-0e416ae60060147d7"
+                # (11 unchanged attributes hidden)
+            },
+        ] -> null
+      - tags             = {
+          - "Name" = "dv-islam-uzakov-3435-rt-public"
+        } -> null
+      - tags_all         = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-rt-public"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - vpc_id           = "vpc-008d53dfc045ed6a9" -> null
+    }
+
+  # aws_route_table_association.private will be destroyed
+  - resource "aws_route_table_association" "private" {
+      - id             = "rtbassoc-0f8251b79b05a6c68" -> null
+      - route_table_id = "rtb-012d30f0ff092da93" -> null
+      - subnet_id      = "subnet-093548ce33c126158" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_route_table_association.public will be destroyed
+  - resource "aws_route_table_association" "public" {
+      - id             = "rtbassoc-06b1f5824c7d93077" -> null
+      - route_table_id = "rtb-07fbe4a25d68b1a9b" -> null
+      - subnet_id      = "subnet-032ad7eab1e15ac68" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.backups will be destroyed
+  - resource "aws_s3_bucket_lifecycle_configuration" "backups" {
+      - bucket                                 = "dv-islam-uzakov-3435-backups" -> null
+      - id                                     = "dv-islam-uzakov-3435-backups" -> null
+      - transition_default_minimum_object_size = "all_storage_classes_128K" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - id     = "expire-mysql-backups-after-30-days" -> null
+          - status = "Enabled" -> null
+            # (1 unchanged attribute hidden)
+
+          - abort_incomplete_multipart_upload {
+              - days_after_initiation = 1 -> null
+            }
+
+          - expiration {
+              - days                         = 30 -> null
+              - expired_object_delete_marker = false -> null
+            }
+
+          - filter {
+              - prefix = "mysql/" -> null
+            }
+
+          - noncurrent_version_expiration {
+              - noncurrent_days = 1 -> null
+            }
+        }
+    }
+
+  # aws_s3_bucket_lifecycle_configuration.files will be destroyed
+  - resource "aws_s3_bucket_lifecycle_configuration" "files" {
+      - bucket                                 = "dv-islam-uzakov-3435-files" -> null
+      - id                                     = "dv-islam-uzakov-3435-files" -> null
+      - transition_default_minimum_object_size = "all_storage_classes_128K" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - id     = "cleanup-old-versions" -> null
+          - status = "Enabled" -> null
+            # (1 unchanged attribute hidden)
+
+          - abort_incomplete_multipart_upload {
+              - days_after_initiation = 1 -> null
+            }
+
+          - filter {
+                # (1 unchanged attribute hidden)
+            }
+
+          - noncurrent_version_expiration {
+              - noncurrent_days = 7 -> null
+            }
+        }
+    }
+
+  # aws_s3_bucket_ownership_controls.all["backups"] will be destroyed
+  - resource "aws_s3_bucket_ownership_controls" "all" {
+      - bucket = "dv-islam-uzakov-3435-backups" -> null
+      - id     = "dv-islam-uzakov-3435-backups" -> null
+
+      - rule {
+          - object_ownership = "BucketOwnerEnforced" -> null
+        }
+    }
+
+  # aws_s3_bucket_ownership_controls.all["files"] will be destroyed
+  - resource "aws_s3_bucket_ownership_controls" "all" {
+      - bucket = "dv-islam-uzakov-3435-files" -> null
+      - id     = "dv-islam-uzakov-3435-files" -> null
+
+      - rule {
+          - object_ownership = "BucketOwnerEnforced" -> null
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.all["backups"] will be destroyed
+  - resource "aws_s3_bucket_public_access_block" "all" {
+      - block_public_acls       = true -> null
+      - block_public_policy     = true -> null
+      - bucket                  = "dv-islam-uzakov-3435-backups" -> null
+      - id                      = "dv-islam-uzakov-3435-backups" -> null
+      - ignore_public_acls      = true -> null
+      - restrict_public_buckets = true -> null
+    }
+
+  # aws_s3_bucket_public_access_block.all["files"] will be destroyed
+  - resource "aws_s3_bucket_public_access_block" "all" {
+      - block_public_acls       = true -> null
+      - block_public_policy     = true -> null
+      - bucket                  = "dv-islam-uzakov-3435-files" -> null
+      - id                      = "dv-islam-uzakov-3435-files" -> null
+      - ignore_public_acls      = true -> null
+      - restrict_public_buckets = true -> null
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.all["backups"] will be destroyed
+  - resource "aws_s3_bucket_server_side_encryption_configuration" "all" {
+      - bucket                = "dv-islam-uzakov-3435-backups" -> null
+      - id                    = "dv-islam-uzakov-3435-backups" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - bucket_key_enabled = false -> null
+
+          - apply_server_side_encryption_by_default {
+              - sse_algorithm     = "AES256" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_server_side_encryption_configuration.all["files"] will be destroyed
+  - resource "aws_s3_bucket_server_side_encryption_configuration" "all" {
+      - bucket                = "dv-islam-uzakov-3435-files" -> null
+      - id                    = "dv-islam-uzakov-3435-files" -> null
+        # (1 unchanged attribute hidden)
+
+      - rule {
+          - bucket_key_enabled = false -> null
+
+          - apply_server_side_encryption_by_default {
+              - sse_algorithm     = "AES256" -> null
+                # (1 unchanged attribute hidden)
+            }
+        }
+    }
+
+  # aws_s3_bucket_versioning.all["backups"] will be destroyed
+  - resource "aws_s3_bucket_versioning" "all" {
+      - bucket                = "dv-islam-uzakov-3435-backups" -> null
+      - id                    = "dv-islam-uzakov-3435-backups" -> null
+        # (1 unchanged attribute hidden)
+
+      - versioning_configuration {
+          - status     = "Enabled" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # aws_s3_bucket_versioning.all["files"] will be destroyed
+  - resource "aws_s3_bucket_versioning" "all" {
+      - bucket                = "dv-islam-uzakov-3435-files" -> null
+      - id                    = "dv-islam-uzakov-3435-files" -> null
+        # (1 unchanged attribute hidden)
+
+      - versioning_configuration {
+          - status     = "Enabled" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # aws_security_group.agent will be destroyed
+  - resource "aws_security_group" "agent" {
+      - arn                    = "arn:aws:ec2:us-east-1:505826033335:security-group/sg-0398f6a3070b3e48b" -> null
+      - description            = "k3s agent (private): only cluster traffic from the server" -> null
+      - egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "egress via NAT: image pulls, AWS APIs"
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 0
+            },
+        ] -> null
+      - id                     = "sg-0398f6a3070b3e48b" -> null
+      - ingress                = [
+          - {
+              - cidr_blocks      = []
+              - description      = "flannel VXLAN pod network"
+              - from_port        = 8472
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "udp"
+              - security_groups  = [
+                  - "sg-06f199a0aaa58d4ea",
+                ]
+              - self             = false
+              - to_port          = 8472
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "kubelet API (logs, exec, metrics-server)"
+              - from_port        = 10250
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-06f199a0aaa58d4ea",
+                ]
+              - self             = false
+              - to_port          = 10250
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "node-exporter metrics for Prometheus"
+              - from_port        = 9100
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = [
+                  - "sg-06f199a0aaa58d4ea",
+                ]
+              - self             = false
+              - to_port          = 9100
+            },
+        ] -> null
+      - name                   = "dv-islam-uzakov-3435-sg-agent" -> null
+      - owner_id               = "505826033335" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "dv-islam-uzakov-3435-sg-agent"
+        } -> null
+      - tags_all               = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-sg-agent"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - vpc_id                 = "vpc-008d53dfc045ed6a9" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_security_group.server will be destroyed
+  - resource "aws_security_group" "server" {
+      - arn                    = "arn:aws:ec2:us-east-1:505826033335:security-group/sg-06f199a0aaa58d4ea" -> null
+      - description            = "k3s server: public ingress 80/443, cluster traffic from the agent" -> null
+      - egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "egress: package/image pulls, AWS APIs, NAT"
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 0
+            },
+        ] -> null
+      - id                     = "sg-06f199a0aaa58d4ea" -> null
+      - ingress                = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "HTTP to Traefik ingress"
+              - from_port        = 80
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 80
+            },
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - description      = "HTTPS to Traefik ingress"
+              - from_port        = 443
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "tcp"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 443
+            },
+          - {
+              - cidr_blocks      = []
+              - description      = "cluster + NAT traffic from the private agent"
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = [
+                  - "sg-0398f6a3070b3e48b",
+                ]
+              - self             = false
+              - to_port          = 0
+            },
+        ] -> null
+      - name                   = "dv-islam-uzakov-3435-sg-server" -> null
+      - owner_id               = "505826033335" -> null
+      - revoke_rules_on_delete = false -> null
+      - tags                   = {
+          - "Name" = "dv-islam-uzakov-3435-sg-server"
+        } -> null
+      - tags_all               = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-sg-server"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - vpc_id                 = "vpc-008d53dfc045ed6a9" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.k3s_token will be destroyed
+  - resource "aws_ssm_parameter" "k3s_token" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/k3s/node-token" -> null
+      - data_type       = "text" -> null
+      - description     = "Written by the k3s server bootstrap" -> null
+      - id              = "/dv-islam-uzakov-3435/k3s/node-token" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/k3s/node-token" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 2 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.secrets["grafana_admin"] will be destroyed
+  - resource "aws_ssm_parameter" "secrets" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/grafana/admin-password" -> null
+      - data_type       = "text" -> null
+      - description     = "Set by ops/secrets-bootstrap.sh, never by Terraform" -> null
+      - id              = "/dv-islam-uzakov-3435/grafana/admin-password" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/grafana/admin-password" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 2 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_admin"] will be destroyed
+  - resource "aws_ssm_parameter" "secrets" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/mysql/admin-password" -> null
+      - data_type       = "text" -> null
+      - description     = "Set by ops/secrets-bootstrap.sh, never by Terraform" -> null
+      - id              = "/dv-islam-uzakov-3435/mysql/admin-password" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/mysql/admin-password" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 2 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_app_ro"] will be destroyed
+  - resource "aws_ssm_parameter" "secrets" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/mysql/app-ro-password" -> null
+      - data_type       = "text" -> null
+      - description     = "Set by ops/secrets-bootstrap.sh, never by Terraform" -> null
+      - id              = "/dv-islam-uzakov-3435/mysql/app-ro-password" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/mysql/app-ro-password" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 2 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_app_rw"] will be destroyed
+  - resource "aws_ssm_parameter" "secrets" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/mysql/app-rw-password" -> null
+      - data_type       = "text" -> null
+      - description     = "Set by ops/secrets-bootstrap.sh, never by Terraform" -> null
+      - id              = "/dv-islam-uzakov-3435/mysql/app-rw-password" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/mysql/app-rw-password" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 4 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_exporter"] will be destroyed
+  - resource "aws_ssm_parameter" "secrets" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/mysql/exporter-password" -> null
+      - data_type       = "text" -> null
+      - description     = "Set by ops/secrets-bootstrap.sh, never by Terraform" -> null
+      - id              = "/dv-islam-uzakov-3435/mysql/exporter-password" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/mysql/exporter-password" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 2 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.secrets["mysql_root"] will be destroyed
+  - resource "aws_ssm_parameter" "secrets" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/mysql/root-password" -> null
+      - data_type       = "text" -> null
+      - description     = "Set by ops/secrets-bootstrap.sh, never by Terraform" -> null
+      - id              = "/dv-islam-uzakov-3435/mysql/root-password" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/mysql/root-password" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 2 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_ssm_parameter.secrets["secret_key"] will be destroyed
+  - resource "aws_ssm_parameter" "secrets" {
+      - arn             = "arn:aws:ssm:us-east-1:505826033335:parameter/dv-islam-uzakov-3435/app/secret-key" -> null
+      - data_type       = "text" -> null
+      - description     = "Set by ops/secrets-bootstrap.sh, never by Terraform" -> null
+      - id              = "/dv-islam-uzakov-3435/app/secret-key" -> null
+      - key_id          = "alias/aws/ssm" -> null
+      - name            = "/dv-islam-uzakov-3435/app/secret-key" -> null
+      - tags            = {} -> null
+      - tags_all        = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - tier            = "Standard" -> null
+      - type            = "SecureString" -> null
+      - value           = (sensitive value) -> null
+      - value_wo        = (write-only attribute) -> null
+      - version         = 2 -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # aws_subnet.private will be destroyed
+  - resource "aws_subnet" "private" {
+      - arn                                            = "arn:aws:ec2:us-east-1:505826033335:subnet/subnet-093548ce33c126158" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1a" -> null
+      - availability_zone_id                           = "use1-az1" -> null
+      - cidr_block                                     = "10.31.2.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-093548ce33c126158" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "505826033335" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name" = "dv-islam-uzakov-3435-private-a"
+          - "Tier" = "private"
+        } -> null
+      - tags_all                                       = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-private-a"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+          - "Tier"    = "private"
+        } -> null
+      - vpc_id                                         = "vpc-008d53dfc045ed6a9" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_subnet.public will be destroyed
+  - resource "aws_subnet" "public" {
+      - arn                                            = "arn:aws:ec2:us-east-1:505826033335:subnet/subnet-032ad7eab1e15ac68" -> null
+      - assign_ipv6_address_on_creation                = false -> null
+      - availability_zone                              = "us-east-1a" -> null
+      - availability_zone_id                           = "use1-az1" -> null
+      - cidr_block                                     = "10.31.1.0/24" -> null
+      - enable_dns64                                   = false -> null
+      - enable_lni_at_device_index                     = 0 -> null
+      - enable_resource_name_dns_a_record_on_launch    = false -> null
+      - enable_resource_name_dns_aaaa_record_on_launch = false -> null
+      - id                                             = "subnet-032ad7eab1e15ac68" -> null
+      - ipv6_native                                    = false -> null
+      - map_customer_owned_ip_on_launch                = false -> null
+      - map_public_ip_on_launch                        = false -> null
+      - owner_id                                       = "505826033335" -> null
+      - private_dns_hostname_type_on_launch            = "ip-name" -> null
+      - tags                                           = {
+          - "Name" = "dv-islam-uzakov-3435-public-a"
+          - "Tier" = "public"
+        } -> null
+      - tags_all                                       = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-public-a"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+          - "Tier"    = "public"
+        } -> null
+      - vpc_id                                         = "vpc-008d53dfc045ed6a9" -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_vpc.main will be destroyed
+  - resource "aws_vpc" "main" {
+      - arn                                  = "arn:aws:ec2:us-east-1:505826033335:vpc/vpc-008d53dfc045ed6a9" -> null
+      - assign_generated_ipv6_cidr_block     = false -> null
+      - cidr_block                           = "10.31.0.0/16" -> null
+      - default_network_acl_id               = "acl-0b32b52e01ca25e12" -> null
+      - default_route_table_id               = "rtb-05e697c9662949090" -> null
+      - default_security_group_id            = "sg-0497eea88ce7d3d88" -> null
+      - dhcp_options_id                      = "dopt-0e510cfb894b69c67" -> null
+      - enable_dns_hostnames                 = true -> null
+      - enable_dns_support                   = true -> null
+      - enable_network_address_usage_metrics = false -> null
+      - id                                   = "vpc-008d53dfc045ed6a9" -> null
+      - instance_tenancy                     = "default" -> null
+      - ipv6_netmask_length                  = 0 -> null
+      - main_route_table_id                  = "rtb-05e697c9662949090" -> null
+      - owner_id                             = "505826033335" -> null
+      - tags                                 = {
+          - "Name" = "dv-islam-uzakov-3435-vpc"
+        } -> null
+      - tags_all                             = {
+          - "Managed" = "terraform"
+          - "Name"    = "dv-islam-uzakov-3435-vpc"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+        # (4 unchanged attributes hidden)
+    }
+
+  # aws_vpc_security_group_egress_rule.agent_all will be destroyed
+  - resource "aws_vpc_security_group_egress_rule" "agent_all" {
+      - arn                    = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-03d6e3624ea67d2ed" -> null
+      - cidr_ipv4              = "0.0.0.0/0" -> null
+      - description            = "egress via NAT: image pulls, AWS APIs" -> null
+      - id                     = "sgr-03d6e3624ea67d2ed" -> null
+      - ip_protocol            = "-1" -> null
+      - security_group_id      = "sg-0398f6a3070b3e48b" -> null
+      - security_group_rule_id = "sgr-03d6e3624ea67d2ed" -> null
+      - tags_all               = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+    }
+
+  # aws_vpc_security_group_egress_rule.server_all will be destroyed
+  - resource "aws_vpc_security_group_egress_rule" "server_all" {
+      - arn                    = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-0abb4756efbd0a421" -> null
+      - cidr_ipv4              = "0.0.0.0/0" -> null
+      - description            = "egress: package/image pulls, AWS APIs, NAT" -> null
+      - id                     = "sgr-0abb4756efbd0a421" -> null
+      - ip_protocol            = "-1" -> null
+      - security_group_id      = "sg-06f199a0aaa58d4ea" -> null
+      - security_group_rule_id = "sgr-0abb4756efbd0a421" -> null
+      - tags_all               = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_flannel will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "agent_flannel" {
+      - arn                          = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-0bb4285fd42ca25d7" -> null
+      - description                  = "flannel VXLAN pod network" -> null
+      - from_port                    = 8472 -> null
+      - id                           = "sgr-0bb4285fd42ca25d7" -> null
+      - ip_protocol                  = "udp" -> null
+      - referenced_security_group_id = "sg-06f199a0aaa58d4ea" -> null
+      - security_group_id            = "sg-0398f6a3070b3e48b" -> null
+      - security_group_rule_id       = "sgr-0bb4285fd42ca25d7" -> null
+      - tags_all                     = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - to_port                      = 8472 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_kubelet will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "agent_kubelet" {
+      - arn                          = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-084043b5db5c60881" -> null
+      - description                  = "kubelet API (logs, exec, metrics-server)" -> null
+      - from_port                    = 10250 -> null
+      - id                           = "sgr-084043b5db5c60881" -> null
+      - ip_protocol                  = "tcp" -> null
+      - referenced_security_group_id = "sg-06f199a0aaa58d4ea" -> null
+      - security_group_id            = "sg-0398f6a3070b3e48b" -> null
+      - security_group_rule_id       = "sgr-084043b5db5c60881" -> null
+      - tags_all                     = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - to_port                      = 10250 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.agent_node_exporter will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "agent_node_exporter" {
+      - arn                          = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-0265ff0552b092b9e" -> null
+      - description                  = "node-exporter metrics for Prometheus" -> null
+      - from_port                    = 9100 -> null
+      - id                           = "sgr-0265ff0552b092b9e" -> null
+      - ip_protocol                  = "tcp" -> null
+      - referenced_security_group_id = "sg-06f199a0aaa58d4ea" -> null
+      - security_group_id            = "sg-0398f6a3070b3e48b" -> null
+      - security_group_rule_id       = "sgr-0265ff0552b092b9e" -> null
+      - tags_all                     = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - to_port                      = 9100 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.server_from_agent will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "server_from_agent" {
+      - arn                          = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-06c1238841ff18bba" -> null
+      - description                  = "cluster + NAT traffic from the private agent" -> null
+      - id                           = "sgr-06c1238841ff18bba" -> null
+      - ip_protocol                  = "-1" -> null
+      - referenced_security_group_id = "sg-0398f6a3070b3e48b" -> null
+      - security_group_id            = "sg-06f199a0aaa58d4ea" -> null
+      - security_group_rule_id       = "sgr-06c1238841ff18bba" -> null
+      - tags_all                     = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.server_http will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "server_http" {
+      - arn                    = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-0a7c1b19b9c320a01" -> null
+      - cidr_ipv4              = "0.0.0.0/0" -> null
+      - description            = "HTTP to Traefik ingress" -> null
+      - from_port              = 80 -> null
+      - id                     = "sgr-0a7c1b19b9c320a01" -> null
+      - ip_protocol            = "tcp" -> null
+      - security_group_id      = "sg-06f199a0aaa58d4ea" -> null
+      - security_group_rule_id = "sgr-0a7c1b19b9c320a01" -> null
+      - tags_all               = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - to_port                = 80 -> null
+    }
+
+  # aws_vpc_security_group_ingress_rule.server_https will be destroyed
+  - resource "aws_vpc_security_group_ingress_rule" "server_https" {
+      - arn                    = "arn:aws:ec2:us-east-1:505826033335:security-group-rule/sgr-0c1423d30253ea0c5" -> null
+      - cidr_ipv4              = "0.0.0.0/0" -> null
+      - description            = "HTTPS to Traefik ingress" -> null
+      - from_port              = 443 -> null
+      - id                     = "sgr-0c1423d30253ea0c5" -> null
+      - ip_protocol            = "tcp" -> null
+      - security_group_id      = "sg-06f199a0aaa58d4ea" -> null
+      - security_group_rule_id = "sgr-0c1423d30253ea0c5" -> null
+      - tags_all               = {
+          - "Managed" = "terraform"
+          - "Owner"   = "dv-islam-uzakov-3435"
+          - "Project" = "css4003-final"
+        } -> null
+      - to_port                = 443 -> null
+    }
+
+  # awscc_s3_bucket.backups will be destroyed
+  - resource "awscc_s3_bucket" "backups" {
+      - abac_status                       = "Disabled" -> null
+      - arn                               = "arn:aws:s3:::dv-islam-uzakov-3435-backups" -> null
+      - bucket_encryption                 = {
+          - server_side_encryption_configuration = [
+              - {
+                  - blocked_encryption_types          = {
+                      - encryption_type = [
+                          - "SSE-C",
+                        ] -> null
+                    } -> null
+                  - bucket_key_enabled                = false -> null
+                  - server_side_encryption_by_default = {
+                      - sse_algorithm = "AES256" -> null
+                    } -> null
+                },
+            ] -> null
+        } -> null
+      - bucket_name                       = "dv-islam-uzakov-3435-backups" -> null
+      - default_storage_class             = "STANDARD" -> null
+      - domain_name                       = "dv-islam-uzakov-3435-backups.s3.amazonaws.com" -> null
+      - dual_stack_domain_name            = "dv-islam-uzakov-3435-backups.s3.dualstack.us-east-1.amazonaws.com" -> null
+      - id                                = "dv-islam-uzakov-3435-backups" -> null
+      - lifecycle_configuration           = {
+          - rules                                  = [
+              - {
+                  - abort_incomplete_multipart_upload = {
+                      - days_after_initiation = 1 -> null
+                    } -> null
+                  - expiration_in_days                = 30 -> null
+                  - id                                = "expire-mysql-backups-after-30-days" -> null
+                  - noncurrent_version_expiration     = {
+                      - noncurrent_days = 1 -> null
+                    } -> null
+                  - prefix                            = "mysql/" -> null
+                  - status                            = "Enabled" -> null
+                },
+            ] -> null
+          - transition_default_minimum_object_size = "all_storage_classes_128K" -> null
+        } -> null
+      - metadata_configuration            = {
+          - annotation_table_configuration = {} -> null
+          - inventory_table_configuration  = {} -> null
+          - journal_table_configuration    = {} -> null
+        } -> null
+      - ownership_controls                = {
+          - rules = [
+              - {
+                  - object_ownership = "BucketOwnerEnforced" -> null
+                },
+            ] -> null
+        } -> null
+      - public_access_block_configuration = {
+          - block_public_acls       = true -> null
+          - block_public_policy     = true -> null
+          - ignore_public_acls      = true -> null
+          - restrict_public_buckets = true -> null
+        } -> null
+      - regional_domain_name              = "dv-islam-uzakov-3435-backups.s3.us-east-1.amazonaws.com" -> null
+      - tags                              = [
+          - {
+              - key   = "Managed" -> null
+              - value = "terraform" -> null
+            },
+          - {
+              - key   = "Owner" -> null
+              - value = "dv-islam-uzakov-3435" -> null
+            },
+          - {
+              - key   = "Project" -> null
+              - value = "css4003-final" -> null
+            },
+        ] -> null
+      - versioning_configuration          = {
+          - status = "Enabled" -> null
+        } -> null
+      - website_url                       = "http://dv-islam-uzakov-3435-backups.s3-website-us-east-1.amazonaws.com" -> null
+    }
+
+  # awscc_s3_bucket.files will be destroyed
+  - resource "awscc_s3_bucket" "files" {
+      - abac_status                       = "Disabled" -> null
+      - arn                               = "arn:aws:s3:::dv-islam-uzakov-3435-files" -> null
+      - bucket_encryption                 = {
+          - server_side_encryption_configuration = [
+              - {
+                  - blocked_encryption_types          = {
+                      - encryption_type = [
+                          - "SSE-C",
+                        ] -> null
+                    } -> null
+                  - bucket_key_enabled                = false -> null
+                  - server_side_encryption_by_default = {
+                      - sse_algorithm = "AES256" -> null
+                    } -> null
+                },
+            ] -> null
+        } -> null
+      - bucket_name                       = "dv-islam-uzakov-3435-files" -> null
+      - default_storage_class             = "STANDARD" -> null
+      - domain_name                       = "dv-islam-uzakov-3435-files.s3.amazonaws.com" -> null
+      - dual_stack_domain_name            = "dv-islam-uzakov-3435-files.s3.dualstack.us-east-1.amazonaws.com" -> null
+      - id                                = "dv-islam-uzakov-3435-files" -> null
+      - lifecycle_configuration           = {
+          - rules                                  = [
+              - {
+                  - abort_incomplete_multipart_upload = {
+                      - days_after_initiation = 1 -> null
+                    } -> null
+                  - id                                = "cleanup-old-versions" -> null
+                  - noncurrent_version_expiration     = {
+                      - noncurrent_days = 7 -> null
+                    } -> null
+                  - status                            = "Enabled" -> null
+                    # (1 unchanged attribute hidden)
+                },
+            ] -> null
+          - transition_default_minimum_object_size = "all_storage_classes_128K" -> null
+        } -> null
+      - metadata_configuration            = {
+          - annotation_table_configuration = {} -> null
+          - inventory_table_configuration  = {} -> null
+          - journal_table_configuration    = {} -> null
+        } -> null
+      - ownership_controls                = {
+          - rules = [
+              - {
+                  - object_ownership = "BucketOwnerEnforced" -> null
+                },
+            ] -> null
+        } -> null
+      - public_access_block_configuration = {
+          - block_public_acls       = true -> null
+          - block_public_policy     = true -> null
+          - ignore_public_acls      = true -> null
+          - restrict_public_buckets = true -> null
+        } -> null
+      - regional_domain_name              = "dv-islam-uzakov-3435-files.s3.us-east-1.amazonaws.com" -> null
+      - tags                              = [
+          - {
+              - key   = "Managed" -> null
+              - value = "terraform" -> null
+            },
+          - {
+              - key   = "Owner" -> null
+              - value = "dv-islam-uzakov-3435" -> null
+            },
+          - {
+              - key   = "Project" -> null
+              - value = "css4003-final" -> null
+            },
+        ] -> null
+      - versioning_configuration          = {
+          - status = "Enabled" -> null
+        } -> null
+      - website_url                       = "http://dv-islam-uzakov-3435-files.s3-website-us-east-1.amazonaws.com" -> null
+    }
+
+Plan: 0 to add, 0 to change, 45 to destroy.
+
+Changes to Outputs:
+  - agent_private_ip   = "10.31.2.159" -> null
+  - app_url            = "http://app.54.146.85.93.nip.io" -> null
+  - backups_bucket     = "dv-islam-uzakov-3435-backups" -> null
+  - ecr_repository_url = "505826033335.dkr.ecr.us-east-1.amazonaws.com/dv-islam-uzakov-3435-campus-app" -> null
+  - files_bucket       = "dv-islam-uzakov-3435-files" -> null
+  - grafana_url        = "http://grafana.54.146.85.93.nip.io" -> null
+  - log_group          = "/dv-islam-uzakov-3435/k8s/pods" -> null
+  - server_private_ip  = "10.31.1.125" -> null
+  - server_public_ip   = "54.146.85.93" -> null
+  - ssm_prefix         = "/dv-islam-uzakov-3435" -> null
+  - ssm_session_agent  = "aws ssm start-session --target i-046dc4916d24373b7 --region us-east-1" -> null
+  - ssm_session_server = "aws ssm start-session --target i-0e0061af3159a3b9c --region us-east-1" -> null
+  - subnets            = {
+      - private = "subnet-093548ce33c126158 10.31.2.0/24"
+      - public  = "subnet-032ad7eab1e15ac68 10.31.1.0/24"
+    } -> null
+  - vpc_id             = "vpc-008d53dfc045ed6a9" -> null
+aws_ssm_parameter.secrets["mysql_root"]: Destroying... [id=/dv-islam-uzakov-3435/mysql/root-password]
+aws_ssm_parameter.secrets["mysql_app_ro"]: Destroying... [id=/dv-islam-uzakov-3435/mysql/app-ro-password]
+aws_vpc_security_group_ingress_rule.server_https: Destroying... [id=sgr-0c1423d30253ea0c5]
+aws_ssm_parameter.secrets["mysql_exporter"]: Destroying... [id=/dv-islam-uzakov-3435/mysql/exporter-password]
+aws_s3_bucket_lifecycle_configuration.backups: Destroying... [id=dv-islam-uzakov-3435-backups]
+aws_vpc_security_group_ingress_rule.agent_flannel: Destroying... [id=sgr-0bb4285fd42ca25d7]
+aws_s3_bucket_ownership_controls.all["files"]: Destroying... [id=dv-islam-uzakov-3435-files]
+aws_ecr_lifecycle_policy.app: Destroying... [id=dv-islam-uzakov-3435-campus-app]
+aws_ssm_parameter.secrets["secret_key"]: Destroying... [id=/dv-islam-uzakov-3435/app/secret-key]
+aws_default_security_group.default: Destroying... [id=sg-0497eea88ce7d3d88]
+aws_default_security_group.default: Destruction complete after 0s
+aws_s3_bucket_server_side_encryption_configuration.all["files"]: Destroying... [id=dv-islam-uzakov-3435-files]
+aws_ssm_parameter.secrets["secret_key"]: Destruction complete after 1s
+aws_ssm_parameter.secrets["mysql_admin"]: Destroying... [id=/dv-islam-uzakov-3435/mysql/admin-password]
+aws_ssm_parameter.secrets["mysql_app_ro"]: Destruction complete after 1s
+aws_ssm_parameter.secrets["mysql_exporter"]: Destruction complete after 1s
+aws_ecr_lifecycle_policy.app: Destruction complete after 1s
+aws_ssm_parameter.secrets["mysql_root"]: Destruction complete after 1s
+aws_route_table_association.public: Destroying... [id=rtbassoc-06b1f5824c7d93077]
+aws_vpc_security_group_egress_rule.agent_all: Destroying... [id=sgr-03d6e3624ea67d2ed]
+aws_s3_bucket_versioning.all["files"]: Destroying... [id=dv-islam-uzakov-3435-files]
+aws_vpc_security_group_ingress_rule.server_http: Destroying... [id=sgr-0a7c1b19b9c320a01]
+aws_s3_bucket_ownership_controls.all["files"]: Destruction complete after 1s
+aws_s3_bucket_server_side_encryption_configuration.all["backups"]: Destroying... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_lifecycle_configuration.backups: Destruction complete after 1s
+aws_ssm_parameter.secrets["grafana_admin"]: Destroying... [id=/dv-islam-uzakov-3435/grafana/admin-password]
+aws_s3_bucket_server_side_encryption_configuration.all["files"]: Destruction complete after 1s
+aws_s3_bucket_lifecycle_configuration.files: Destroying... [id=dv-islam-uzakov-3435-files]
+aws_vpc_security_group_ingress_rule.agent_flannel: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.server_https: Destruction complete after 1s
+aws_s3_bucket_public_access_block.all["backups"]: Destroying... [id=dv-islam-uzakov-3435-backups]
+aws_vpc_security_group_egress_rule.server_all: Destroying... [id=sgr-0abb4756efbd0a421]
+aws_ssm_parameter.secrets["mysql_admin"]: Destruction complete after 0s
+aws_vpc_security_group_ingress_rule.server_from_agent: Destroying... [id=sgr-06c1238841ff18bba]
+aws_ssm_parameter.secrets["grafana_admin"]: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.agent_kubelet: Destroying... [id=sgr-084043b5db5c60881]
+aws_s3_bucket_server_side_encryption_configuration.all["backups"]: Destruction complete after 1s
+aws_instance.agent: Destroying... [id=i-046dc4916d24373b7]
+aws_s3_bucket_versioning.all["files"]: Destruction complete after 1s
+aws_ssm_parameter.secrets["mysql_app_rw"]: Destroying... [id=/dv-islam-uzakov-3435/mysql/app-rw-password]
+aws_ssm_parameter.secrets["mysql_app_rw"]: Destruction complete after 0s
+aws_vpc_security_group_egress_rule.agent_all: Destruction complete after 1s
+aws_s3_bucket_versioning.all["backups"]: Destroying... [id=dv-islam-uzakov-3435-backups]
+aws_cloudwatch_log_group.pods: Destroying... [id=/dv-islam-uzakov-3435/k8s/pods]
+aws_s3_bucket_lifecycle_configuration.files: Destruction complete after 1s
+aws_s3_bucket_ownership_controls.all["backups"]: Destroying... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_public_access_block.all["backups"]: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.agent_node_exporter: Destroying... [id=sgr-0265ff0552b092b9e]
+aws_vpc_security_group_ingress_rule.server_http: Destruction complete after 1s
+aws_vpc_security_group_egress_rule.server_all: Destruction complete after 1s
+aws_s3_bucket_public_access_block.all["files"]: Destroying... [id=dv-islam-uzakov-3435-files]
+aws_eip.server: Destroying... [id=eipalloc-0d47291d3044f6755]
+aws_vpc_security_group_ingress_rule.server_from_agent: Destruction complete after 1s
+aws_ecr_repository.app: Destroying... [id=dv-islam-uzakov-3435-campus-app]
+aws_route_table_association.public: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.agent_kubelet: Destruction complete after 0s
+aws_route_table.public: Destroying... [id=rtb-07fbe4a25d68b1a9b]
+aws_s3_bucket_ownership_controls.all["backups"]: Destruction complete after 0s
+aws_s3_bucket_versioning.all["backups"]: Destruction complete after 1s
+aws_vpc_security_group_ingress_rule.agent_node_exporter: Destruction complete after 1s
+aws_s3_bucket_public_access_block.all["files"]: Destruction complete after 1s
+aws_cloudwatch_log_group.pods: Destruction complete after 1s
+aws_ecr_repository.app: Destruction complete after 1s
+awscc_s3_bucket.files: Destroying... [id=dv-islam-uzakov-3435-files]
+awscc_s3_bucket.backups: Destroying... [id=dv-islam-uzakov-3435-backups]
+aws_route_table.public: Destruction complete after 2s
+aws_internet_gateway.main: Destroying... [id=igw-0e416ae60060147d7]
+aws_eip.server: Destruction complete after 3s
+aws_internet_gateway.main: Destruction complete after 1s
+awscc_s3_bucket.backups: Destruction complete after 6s
+awscc_s3_bucket.files: Destruction complete after 6s
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 00m10s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 00m20s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 00m30s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 00m40s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 00m50s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 01m00s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 01m10s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 01m20s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 01m30s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 01m40s elapsed]
+aws_instance.agent: Still destroying... [id=i-046dc4916d24373b7, 01m50s elapsed]
+aws_instance.agent: Destruction complete after 1m54s
+aws_route_table_association.private: Destroying... [id=rtbassoc-0f8251b79b05a6c68]
+aws_security_group.agent: Destroying... [id=sg-0398f6a3070b3e48b]
+aws_route_table_association.private: Destruction complete after 1s
+aws_subnet.private: Destroying... [id=subnet-093548ce33c126158]
+aws_route_table.private: Destroying... [id=rtb-012d30f0ff092da93]
+aws_security_group.agent: Destruction complete after 1s
+aws_subnet.private: Destruction complete after 1s
+aws_route_table.private: Destruction complete after 1s
+aws_instance.server: Destroying... [id=i-0e0061af3159a3b9c]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 00m10s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 00m20s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 00m30s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 00m40s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 00m50s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 01m00s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 01m10s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 01m20s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 01m30s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 01m40s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 01m50s elapsed]
+aws_instance.server: Still destroying... [id=i-0e0061af3159a3b9c, 02m00s elapsed]
+aws_instance.server: Destruction complete after 2m4s
+aws_ssm_parameter.k3s_token: Destroying... [id=/dv-islam-uzakov-3435/k3s/node-token]
+aws_subnet.public: Destroying... [id=subnet-032ad7eab1e15ac68]
+aws_security_group.server: Destroying... [id=sg-06f199a0aaa58d4ea]
+aws_ssm_parameter.k3s_token: Destruction complete after 1s
+aws_subnet.public: Destruction complete after 2s
+aws_security_group.server: Destruction complete after 2s
+aws_vpc.main: Destroying... [id=vpc-008d53dfc045ed6a9]
+aws_vpc.main: Destruction complete after 1s
+
+Destroy complete! Resources: 45 destroyed.
+exit=0
+== 2026-12-19T02:16:26Z destroy finished
+
+$ aws ec2 describe-volumes --filters Name=tag:Owner,Values=dv-islam-uzakov-3435
+$ aws ec2 describe-addresses (unassociated)
+$ aws ec2 describe-instances (Owner tag, not terminated)

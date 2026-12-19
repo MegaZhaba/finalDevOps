@@ -1,0 +1,11 @@
+
+══════ 14. Database not public ══════
+$ nc -vz -w 5 54.146.85.93 3306
+nc: connectx to 54.146.85.93 port 3306 (tcp) failed: Operation timed out
+$ aws ec2 describe-instances --filters Name=tag:Owner,Values=dv-islam-uzakov-3435 Name=instance-state-name,Values=running --query 'Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,PrivateIpAddress,PublicIpAddress]' --output table
+--------------------------------------------------------------------
+|                         DescribeInstances                        |
++----------------------------------+--------------+----------------+
+|  dv-islam-uzakov-3435-k3s-server |  10.31.1.125 |  54.146.85.93  |
+|  dv-islam-uzakov-3435-k3s-agent  |  10.31.2.159 |  None          |
++----------------------------------+--------------+----------------+

@@ -1,0 +1,66 @@
+
+══════ 7. Node failure drill: drain the server node while load runs ══════
+[k3s server via SSM] drain
+
+$ kubectl drain dv-islam-uzakov-3435-server --ignore-daemonsets --delete-emptydir-data --timeout=180s
+node/dv-islam-uzakov-3435-server cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/svclb-traefik-090d8251-zvdfn, logging/fluent-bit-tt7k9, monitoring/kps-prometheus-node-exporter-cld6n
+evicting pod monitoring/prometheus-kps-kube-prometheus-stack-prometheus-0
+evicting pod kube-system/helm-install-traefik-nn2sm
+evicting pod campus/backup-now-004353-86wtf
+evicting pod campus/campus-app-548c7dc8bf-7dpnl
+evicting pod campus/campus-app-548c7dc8bf-n9ckb
+evicting pod campus/campus-app-548c7dc8bf-vgfgl
+evicting pod monitoring/kps-grafana-645744c64f-2t5ft
+evicting pod kube-system/traefik-d9dcdf6d7-hzjzj
+evicting pod monitoring/alertmanager-kps-kube-prometheus-stack-alertmanager-0
+evicting pod monitoring/kps-kube-prometheus-stack-operator-554cc4cbfc-xz79q
+evicting pod monitoring/kps-kube-state-metrics-7bcfb7d69f-9ghm2
+pod/backup-now-004353-86wtf evicted
+pod/helm-install-traefik-nn2sm evicted
+pod/kps-kube-prometheus-stack-operator-554cc4cbfc-xz79q evicted
+pod/prometheus-kps-kube-prometheus-stack-prometheus-0 evicted
+pod/alertmanager-kps-kube-prometheus-stack-alertmanager-0 evicted
+I1219 01:06:17.889239  105434 request.go:752] "Waited before sending request" delay="1.005142753s" reason="client-side throttling, not priority and fairness" verb="GET" URL="https://127.0.0.1:6443/api/v1/namespaces/monitoring/pods/kps-grafana-645744c64f-2t5ft"
+pod/kps-grafana-645744c64f-2t5ft evicted
+pod/traefik-d9dcdf6d7-hzjzj evicted
+pod/kps-kube-state-metrics-7bcfb7d69f-9ghm2 evicted
+pod/campus-app-548c7dc8bf-7dpnl evicted
+pod/campus-app-548c7dc8bf-n9ckb evicted
+pod/campus-app-548c7dc8bf-vgfgl evicted
+node/dv-islam-uzakov-3435-server drained
+$ kubectl -n campus get pods -o wide; kubectl -n kube-system get pods -l app.kubernetes.io/name=traefik -o wide
+NAME                          READY   STATUS    RESTARTS   AGE     IP           NODE                         NOMINATED NODE   READINESS GATES
+campus-app-548c7dc8bf-bwq68   0/1     Running   0          7s      10.42.1.38   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-548c7dc8bf-cx78n   1/1     Running   0          3m36s   10.42.1.33   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-548c7dc8bf-jbsxx   0/1     Running   0          9s      10.42.1.36   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-548c7dc8bf-mhgsz   0/1     Running   0          7s      10.42.1.39   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-548c7dc8bf-wkmt7   1/1     Running   0          2m17s   10.42.1.35   dv-islam-uzakov-3435-agent   <none>           <none>
+campus-app-548c7dc8bf-wrw5r   1/1     Running   0          2m47s   10.42.1.34   dv-islam-uzakov-3435-agent   <none>           <none>
+mysql-0                       2/2     Running   0          23m     10.42.1.28   dv-islam-uzakov-3435-agent   <none>           <none>
+NAME                      READY   STATUS    RESTARTS   AGE    IP           NODE                         NOMINATED NODE   READINESS GATES
+traefik-d9dcdf6d7-5g6cg   0/1     Running   0          9s     10.42.1.37   dv-islam-uzakov-3435-agent   <none>           <none>
+traefik-d9dcdf6d7-fnjtr   1/1     Running   0          7m4s   10.42.1.31   dv-islam-uzakov-3435-agent   <none>           <none>
+
+
+
+$ curl -s http://app.54.146.85.93.nip.io/info | jq -c '{version, pod: .hostname}'
+{"version":"8698dd906c7877d79753575923d2e4c253f721f7","pod":"campus-app-548c7dc8bf-cx78n"}
+waiting for load.sh...
+load.sh result:
+load: http://app.54.146.85.93.nip.io/api/items for 90s with 10 workers
+requests:      755 (8/s)
+  HTTP 000: 268
+  HTTP 200: 487
+non-2xx: 268
+[k3s server via SSM] uncordon
+
+$ kubectl uncordon dv-islam-uzakov-3435-server
+node/dv-islam-uzakov-3435-server uncordoned
+$ kubectl get nodes
+NAME                          STATUS     ROLES           AGE   VERSION
+dv-islam-uzakov-3435-agent    NotReady   <none>          65m   v1.34.13+k3s1
+dv-islam-uzakov-3435-server   Ready      control-plane   66m   v1.34.13+k3s1
+
+
+

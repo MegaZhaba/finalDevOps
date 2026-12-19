@@ -1,0 +1,63 @@
+data.aws_ami.ubuntu: Reading...
+data.aws_availability_zones.available: Reading...
+data.aws_iam_policy_document.assume_ec2: Reading...
+data.aws_caller_identity.current: Reading...
+aws_cloudwatch_log_group.pods: Refreshing state... [id=/dv-islam-uzakov-3435/k8s/pods]
+aws_ssm_parameter.k3s_token: Refreshing state... [id=/dv-islam-uzakov-3435/k3s/node-token]
+aws_vpc.main: Refreshing state... [id=vpc-023afb628dcc0281d]
+aws_ecr_repository.app: Refreshing state... [id=dv-islam-uzakov-3435-campus-app]
+data.aws_iam_policy_document.assume_ec2: Read complete after 0s [id=2851119427]
+data.aws_iam_instance_profile.lab[0]: Reading...
+awscc_s3_bucket.backups: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+awscc_s3_bucket.files: Refreshing state... [id=dv-islam-uzakov-3435-files]
+data.aws_caller_identity.current: Read complete after 0s [id=505826033335]
+aws_ssm_parameter.secrets["mysql_app_rw"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/app-rw-password]
+data.aws_availability_zones.available: Read complete after 1s [id=us-east-1]
+aws_ssm_parameter.secrets["mysql_exporter"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/exporter-password]
+data.aws_iam_instance_profile.lab[0]: Read complete after 1s [id=AIPAXLRMUX23XPUP2UG6B]
+aws_ssm_parameter.secrets["mysql_root"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/root-password]
+aws_ssm_parameter.secrets["secret_key"]: Refreshing state... [id=/dv-islam-uzakov-3435/app/secret-key]
+aws_ssm_parameter.secrets["grafana_admin"]: Refreshing state... [id=/dv-islam-uzakov-3435/grafana/admin-password]
+data.aws_ami.ubuntu: Read complete after 1s [id=ami-0bc61800db4b2b4d5]
+aws_ssm_parameter.secrets["mysql_app_ro"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/app-ro-password]
+aws_ssm_parameter.secrets["mysql_admin"]: Refreshing state... [id=/dv-islam-uzakov-3435/mysql/admin-password]
+aws_ecr_lifecycle_policy.app: Refreshing state... [id=dv-islam-uzakov-3435-campus-app]
+data.aws_iam_policy_document.node: Reading...
+data.aws_iam_policy_document.node: Read complete after 0s [id=2685346231]
+aws_s3_bucket_lifecycle_configuration.backups: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_ownership_controls.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_ownership_controls.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_versioning.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_versioning.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_server_side_encryption_configuration.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_server_side_encryption_configuration.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_public_access_block.all["files"]: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_s3_bucket_public_access_block.all["backups"]: Refreshing state... [id=dv-islam-uzakov-3435-backups]
+aws_s3_bucket_lifecycle_configuration.files: Refreshing state... [id=dv-islam-uzakov-3435-files]
+aws_default_security_group.default: Refreshing state... [id=sg-0982f3ec72e7f7e91]
+aws_subnet.private: Refreshing state... [id=subnet-050f404dc3687745a]
+aws_internet_gateway.main: Refreshing state... [id=igw-078e1ad76d3070dad]
+aws_subnet.public: Refreshing state... [id=subnet-05508bb8f1f97c6ff]
+aws_security_group.agent: Refreshing state... [id=sg-0185eeb0192956be6]
+aws_security_group.server: Refreshing state... [id=sg-0f0ad9e158da13d83]
+aws_route_table.public: Refreshing state... [id=rtb-0c05073acb8b2f12e]
+aws_vpc_security_group_egress_rule.agent_all: Refreshing state... [id=sgr-0f619c0d1799c54f8]
+aws_route_table_association.public: Refreshing state... [id=rtbassoc-0257ccbbfffd76ff4]
+aws_vpc_security_group_ingress_rule.agent_node_exporter: Refreshing state... [id=sgr-06252f2ab162ccb34]
+aws_vpc_security_group_egress_rule.server_all: Refreshing state... [id=sgr-00a86ccf6e1d23b19]
+aws_vpc_security_group_ingress_rule.agent_flannel: Refreshing state... [id=sgr-04144efed26dc1884]
+aws_vpc_security_group_ingress_rule.server_http: Refreshing state... [id=sgr-064db30ebbe157e65]
+aws_vpc_security_group_ingress_rule.server_from_agent: Refreshing state... [id=sgr-0d1d9d1a86a01b3bf]
+aws_vpc_security_group_ingress_rule.agent_kubelet: Refreshing state... [id=sgr-01819dcc3bef817d3]
+aws_vpc_security_group_ingress_rule.server_https: Refreshing state... [id=sgr-09c7690a84e8f124c]
+aws_instance.server: Refreshing state... [id=i-0f7ede16040b87120]
+aws_eip.server: Refreshing state... [id=eipalloc-0caf545c0bf527066]
+aws_route_table.private: Refreshing state... [id=rtb-0330dfa3558dad10f]
+aws_route_table_association.private: Refreshing state... [id=rtbassoc-0271def8f73f0f514]
+aws_instance.agent: Refreshing state... [id=i-0cfbe56ad6f4af549]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+exit=0
