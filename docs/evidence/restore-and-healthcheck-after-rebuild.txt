@@ -1,0 +1,17 @@
+$ aws s3 ls s3://dv-islam-uzakov-3435-backups/mysql/
+2026-12-19 02:27:55       1090 campus-20261219T020745Z.sql.gz
+$ ops/restore.sh latest -y
+downloading s3://dv-islam-uzakov-3435-backups/mysql/campus-20261219T020745Z.sql.gz
+restoring into campus/mysql-0 as admin
+restore ok: campus.items has 8 rows
+
+$ ops/healthcheck.sh http://app.54.144.231.16.nip.io --k8s
+OK    GET /healthz -> 200
+OK    GET /readyz -> 200
+OK    version 4efddded5e5299ac7990ec15285770858118e3be (4efddde) on campus-app-7448f87799-qrgn2
+OK    all nodes Ready
+OK    deployment campus-app: 2/2 ready
+OK    mysql-0 answers
+OK    externalsecret campus-app-secrets synced
+OK    externalsecret mysql-secrets synced
+

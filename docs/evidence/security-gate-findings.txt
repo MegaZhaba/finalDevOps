@@ -1,0 +1,20 @@
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3843421Z Found 13 known vulnerabilities in 3 packages
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3867011Z requests 2.25.1  PYSEC-2023-74   2.31.0       Requests is a HTTP library. Since R
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3870755Z requests 2.25.1  PYSEC-2026-1873 2.32.0       When using a `requests.Session`, if
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3873692Z requests 2.25.1  PYSEC-2026-1872 2.32.4       ### Impact  Due to a URL parsing is
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3876857Z requests 2.25.1  PYSEC-2026-2275 2.33.0       Requests is a HTTP library. Prior t
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3879972Z idna     2.10    PYSEC-2024-60   3.7          A vulnerability was identified in t
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3884360Z idna     2.10    PYSEC-2026-215  3.15         Internationalized Domain Names in A
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3888409Z urllib3  1.26.20 PYSEC-2026-141  2.7.0        urllib3 is an HTTP client library f
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3893120Z urllib3  1.26.20 PYSEC-2026-1999 2.5.0        urllib3 handles redirects and retri
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3899577Z urllib3  1.26.20 PYSEC-2026-1998 2.6.0        ## Impact  urllib3 supports chained
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3914633Z urllib3  1.26.20 PYSEC-2026-1996 2.6.3        ### Impact  urllib3's [streaming AP
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3922879Z urllib3  1.26.20 PYSEC-2026-4177 2.8.0        ## Impact  urllib3's [streaming API
+pip-audit	Run pip-audit --strict --desc -r requirements.txt -r requirements.aws-mysql.txt	2026-12-19T02:19:19.3939581Z urllib3  1.26.20 PYSEC-2026-4175 2.8.0        ## Impact  urllib3 supports configu
+build-scan	trivy image (fails on HIGH/CRITICAL)	2026-12-19T02:19:17.2975554Z 2026-12-19T02:19:17Z	INFO	[vulndb] Downloading vulnerability DB...
+build-scan	trivy image (fails on HIGH/CRITICAL)	2026-12-19T02:19:30.6064133Z 2026-12-19T02:19:30Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
+build-scan	trivy image (fails on HIGH/CRITICAL)	2026-12-19T02:19:30.6192887Z 2026-12-19T02:19:30Z	INFO	[python-pkg] Detecting vulnerabilities...
+build-scan	trivy image (fails on HIGH/CRITICAL)	2026-12-19T02:19:30.6207182Z 2026-12-19T02:19:30Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.71/g
+build-scan	trivy image (fails on HIGH/CRITICAL)	2026-12-19T02:19:30.6421566Z │ venv/lib/python3.12/site-packages/requests-2.25.1.dist-info/METADATA             │ python-pkg │        0        │
+build-scan	trivy image (fails on HIGH/CRITICAL)	2026-12-19T02:19:30.6473327Z Total: 6 (HIGH: 6, CRITICAL: 0)
+build-scan	trivy image (fails on HIGH/CRITICAL)	2026-12-19T02:19:30.6477777Z │ urllib3 (METADATA) │ CVE-2025-66418 │ HIGH     │ fixed  │ 1.26.20           │ 2.6.0         │ urllib3: urll

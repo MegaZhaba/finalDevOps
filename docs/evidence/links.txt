@@ -14,3 +14,8 @@ CI on main 8698dd9 (all 9 checks): https://github.com/MegaZhaba/finalDevOps/acti
 PR #37 Traefik HA: https://github.com/MegaZhaba/finalDevOps/pull/37
 PR #38 node-exporter SG: https://github.com/MegaZhaba/finalDevOps/pull/38
 PR #7 blocked by build-scan: https://github.com/MegaZhaba/finalDevOps/pull/7
+cd re-run after rebuild: https://github.com/MegaZhaba/finalDevOps/actions/runs/50429827225
+platform after rebuild: https://github.com/MegaZhaba/finalDevOps/actions/runs/50431054501
+PR #40 kubelet reservation: https://github.com/MegaZhaba/finalDevOps/pull/40
+PR #41 security gate demo (blocked run): https://github.com/MegaZhaba/finalDevOps/actions/runs/50430785477
+PR #41 after fix (all pass): https://github.com/MegaZhaba/finalDevOps/actions/runs/50431395584

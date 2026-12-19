@@ -8,10 +8,10 @@
 |---|---|
 | Student | Islam Uzakov, `<student ID>` |
 | Repository | https://github.com/MegaZhaba/finalDevOps |
-| Final commit / tag | `main` → `8698dd9` (release `v1.0.0` → `58e8a19`); `final` tag: `<create when the report is final>` |
+| Final commit / tag | `main` → `4efddde` (release `v1.0.0` → `58e8a19`); `final` tag: `<create when the report is final>` |
 | Track | AWS (Learner Lab) |
-| Demo video | `<link>` |
-| Live URL (if still running) | http://app.54.146.85.93.nip.io (Grafana: http://grafana.54.146.85.93.nip.io) |
+| Demo video | `<link>` — part 1 (12:25, RUNBOOK §5 items 1–6, 9–15) and part 2 (2:26, node failure drill after the fixes) |
+| Live URL (if still running) | http://app.54.144.231.16.nip.io (Grafana: http://grafana.54.144.231.16.nip.io) — new Elastic IP after the destroy + apply in §13 |
 
 ## 0. My variant
 
@@ -47,7 +47,7 @@ instance role, so there are no cloud keys anywhere.
 ## 2. Linux operations
 
 - Scripts: [ops/backup.sh](../ops/backup.sh), [ops/restore.sh](../ops/restore.sh), [ops/healthcheck.sh](../ops/healthcheck.sh) — `set -euo pipefail`, usage, exit codes 0/1/2.
-- Schedule `57 1 * * *`: [cronjob.yaml](../k8s/base/backup/cronjob.yaml); manual run `kubectl create job --from=cronjob/mysql-backup` → `upload ok: s3://dv-islam-uzakov-3435-backups/mysql/campus-<UTC>.sql.gz` ([backup-restore](evidence/backup-restore.txt)); scheduled runs: none yet (cluster created 2026-12-19 00:00 UTC, first schedule 01:57 UTC)
+- Schedule `57 1 * * *`: [cronjob.yaml](../k8s/base/backup/cronjob.yaml); manual run `kubectl create job --from=cronjob/mysql-backup` → `upload ok: s3://dv-islam-uzakov-3435-backups/mysql/campus-<UTC>.sql.gz` ([backup-restore](evidence/backup-restore.txt)); scheduled run: `job.batch/mysql-backup-29960757` at **01:57:00 UTC** → `upload ok: …/campus-20261219T015700Z.sql.gz` ([kubectl get cronjob,jobs + logs](evidence/scheduled-backup.txt))
 - VM bootstrap: [templates/server.sh](../terraform/templates/server.sh), [templates/agent.sh](../terraform/templates/agent.sh) (user data)
 - Evidence: [ops/healthcheck.sh $APP --k8s](evidence/healthcheck-k8s.txt) → 8/8 OK (healthz, readyz, version, nodes, rollout 2/2, mysql-0, 2 ExternalSecrets synced); [tail /var/log/bootstrap.log](evidence/bootstrap-log-and-nodes.txt) → `== bootstrap done 2026-12-19T00:01:11Z`
 - Troubleshooting section: [README#troubleshooting](../README.md#troubleshooting)
@@ -55,7 +55,7 @@ instance role, so there are no cloud keys anywhere.
 ## 3. Git workflow
 
 - Branch protection (set by [ops/github-setup.sh](../ops/github-setup.sh), [output](evidence/github-setup.txt)): PR required, 9 required checks, strict (up to date), `enforce_admins: true`, no force-push/deletion; fork PRs need approval (`all_external_contributors`). `<screenshot Settings → Branches>`
-- PRs: [closed PRs](https://github.com/MegaZhaba/finalDevOps/pulls?q=is%3Apr+is%3Amerged) — 16 merged (incl. deploy fixes [#35](https://github.com/MegaZhaba/finalDevOps/pull/35) S3 under the Learner Lab SCP, [#36](https://github.com/MegaZhaba/finalDevOps/pull/36) runner KUBECONFIG, [#37](https://github.com/MegaZhaba/finalDevOps/pull/37) Traefik HA, [#38](https://github.com/MegaZhaba/finalDevOps/pull/38) node-exporter SG)
+- PRs (also [#40](https://github.com/MegaZhaba/finalDevOps/pull/40) kubelet memory reservation): [closed PRs](https://github.com/MegaZhaba/finalDevOps/pulls?q=is%3Apr+is%3Amerged) — 16 merged (incl. deploy fixes [#35](https://github.com/MegaZhaba/finalDevOps/pull/35) S3 under the Learner Lab SCP, [#36](https://github.com/MegaZhaba/finalDevOps/pull/36) runner KUBECONFIG, [#37](https://github.com/MegaZhaba/finalDevOps/pull/37) Traefik HA, [#38](https://github.com/MegaZhaba/finalDevOps/pull/38) node-exporter SG)
 - Releases: [v1.0.0](https://github.com/MegaZhaba/finalDevOps/releases/tag/v1.0.0) (approved [release run](https://github.com/MegaZhaba/finalDevOps/actions/runs/50417406440)) + [CHANGELOG.md](../CHANGELOG.md). v0.1.0 and v0.2.0 are CHANGELOG sections only: `<no git tags / GitHub Releases exist for them>`
 - gitleaks on full history: [gitleaks job, CI on main 8698dd9](https://github.com/MegaZhaba/finalDevOps/actions/runs/50421707455/job/155573362112) — pass
 
@@ -89,10 +89,11 @@ instance role, so there are no cloud keys anywhere.
 - [kubectl get deploy,sts,svc,ingress,hpa,pvc,cronjob -n campus](evidence/k8s-workloads.txt): campus-app 2/2, mysql 1/1 (PVC 5Gi on the agent), ingress via Traefik, HPA 2–6 @ 70 %, CronJob `57 1 * * *`
 - Probes and limits: [deployment.yaml](../k8s/base/app/deployment.yaml)
 - HPA at 70 % scaling under load ([output](evidence/hpa.txt)): 40 clients for 150 s from the laptop → `cpu: 3%/70%` 2 replicas → `169%/70%` 5 → `83%/70%` **6 (max)** → settles at ~65 %; `requests: 13408, non-2xx: 0`
-- Node failure drill: **not passed.** `kubectl drain` of the server while `load.sh` ran:
-  - run 1 ([output](evidence/node-drain-run1.txt)): `non-2xx: 530` of 2205 — the single k3s Traefik replica was evicted; fixed by [#37](https://github.com/MegaZhaba/finalDevOps/pull/37) (2 replicas, PDB, anti-affinity).
-  - run 2 after #37 ([output](evidence/node-drain-run2.txt)): `non-2xx: 268` of 755, and a few minutes later the agent went **NotReady** and had to be rebooted. Cause: right after the HPA test 6 app replicas plus Traefik, CoreDNS, ESO and metrics-server moved onto the 2 GB t3.small (no swap, already 1.39 GiB used), memory ran out, kubelet stopped reporting. Data survived the reboot (3 rows before = after).
-  - Open: kubelet memory reservation (`system-reserved` / `eviction-hard`) on both nodes, or a larger agent; run the drill with the HPA at its minimum. `<re-run after the fix>`
+- Node failure drill: `kubectl drain` of the server while `load.sh` (10 clients from the laptop) ran:
+  - run 1 ([output](evidence/node-drain-run1.txt)): `non-2xx: 530` of 2205 — the single k3s Traefik replica was evicted → [#37](https://github.com/MegaZhaba/finalDevOps/pull/37) (2 replicas, PDB, anti-affinity).
+  - run 2 after #37 ([output](evidence/node-drain-run2.txt)): `non-2xx: 268` of 755, then the agent went **NotReady** and needed a reboot: right after the HPA test 6 app replicas + Traefik, CoreDNS, ESO moved onto the 2 GB t3.small (no swap, allocatable = capacity) and memory ran out → [#40](https://github.com/MegaZhaba/finalDevOps/pull/40) (kubelet `system-reserved`/`kube-reserved` 256Mi each, `eviction-hard memory.available<150Mi`; agent allocatable 1.86 → 1.21 GiB), applied by the rebuild in §13.
+  - **run 3 after #37 + #40** ([output](evidence/node-drain-run3-after-fix.txt), recorded in demo part 2): server drained, app pod and Traefik moved to the agent, `/info` answered during the drain, `requests: 2614, HTTP 200: 2555, HTTP 000: 58, HTTP 500: 1` → **`non-2xx: 59` (2.3 %)**, both nodes stayed Ready ([after](evidence/nodes-after-drill.txt)).
+  - Not zero yet, cause not measured. Hypothesis: the errors fall in the seconds when the drained node's Traefik replica and the single CoreDNS replica are replaced; to check with per-request timestamps, then 2 CoreDNS replicas / Traefik termination grace. After the drill both Traefik replicas ended on the server (preferred anti-affinity, agent near its allocatable): rebalance with `rollout restart`. `<re-run for non-2xx: 0>`
 - Rolling update with zero errors: `rollout restart` under load → `requests: 6845, HTTP 200: 6845, non-2xx: 0` ([run 1](evidence/rolling-update-zero-errors-run1.txt)) and `1326 / non-2xx: 0` with load from the laptop ([run 3, in the video](evidence/rolling-update-zero-errors.txt)); [rollout history](evidence/k8s-workloads.txt) shows one revision per deploy (`deploy <sha> by MegaZhaba`, `deploy v1.0.0`)
 - Rollback ([output](evidence/rollback.txt)): `ops/rollback.sh v1.0.0` → image `8698dd9…` → `v1.0.0`; `ops/rollback.sh` (previous revision) → back to `8698dd9…`; Actions **rollback** with tag `v1.0.0`: [run](https://github.com/MegaZhaba/finalDevOps/actions/runs/50425647884) (approved on `production`)
 
@@ -123,7 +124,8 @@ instance role, so there are no cloud keys anywhere.
 | IaC | Trivy config (Terraform, K8s, Dockerfile) | `iac-scan` | yes |
 | Password policy | [check-password-policy.sh](../ops/check-password-policy.sh) | `password-policy` | yes |
 
-- A PR blocked by a gate: Dependabot [#7](https://github.com/MegaZhaba/finalDevOps/pull/7) (python 3.12 → 3.15-slim) fails the required `build-scan` check, so it cannot merge — the image no longer builds (`pydantic-core` has no 3.15 wheel: `linker cc not found`). Not merged, no fix yet. `<a PR blocked by a security finding (Trivy/gitleaks/pip-audit) and its fix>`
+- A PR blocked by a security gate and its fix: [#41](https://github.com/MegaZhaba/finalDevOps/pull/41) (demonstration, closed without merge). Commit `8159679` pins `requests==2.25.1` → [CI run](https://github.com/MegaZhaba/finalDevOps/actions/runs/50430785477): **pip-audit** `Found 13 known vulnerabilities in 3 packages` (requests PYSEC-2023-74 …, its old idna and urllib3) and **build-scan** Trivy `Total: 6 (HIGH: 6)` → both required checks fail, merge blocked ([findings](evidence/security-gate-findings.txt)). Fix commit `d8108df` bumps to `requests==2.34.2` → [CI run](https://github.com/MegaZhaba/finalDevOps/actions/runs/50431395584): all 9 checks pass.
+- Also blocked: Dependabot [#7](https://github.com/MegaZhaba/finalDevOps/pull/7) (python 3.12 → 3.15-slim) fails `build-scan` because the image no longer builds (`pydantic-core` has no 3.15 wheel); not merged.
 - Accepted exceptions: inline `#trivy:ignore:<ID>` with reasons in [terraform/](../terraform/) — public 80/443 on the ingress (AVD-AWS-0107), egress for pulls/NAT (AVD-AWS-0104), AWS-managed encryption instead of $1/month CMKs (AVD-AWS-0132/0033/0017/0098), no S3 access-log bucket (AVD-AWS-0089).
 
 ## 10. Monitoring
@@ -149,8 +151,8 @@ instance role, so there are no cloud keys anywhere.
 ## 13. Infrastructure as code
 
 - Layout: [terraform/](../terraform/) — network, security, compute (+ user data), iam, ecr, s3, ssm, logs, budget
-- Clean plan after apply: [terraform plan -detailed-exitcode](evidence/terraform-plan-clean.txt) → `No changes`, `exit=0`. First apply on Learner Lab failed on S3 ([log](evidence/terraform-apply-s3-scp-error.log): SCP denies `s3:GetBucketObjectLockConfiguration`), fixed by [#35](https://github.com/MegaZhaba/finalDevOps/pull/35) (`awscc_s3_bucket`)
-- Destroy + apply from zero: apply from zero on 2026-12-19 (44 resources, bootstrap done 00:01 UTC, ~6 min). `<terraform destroy + apply recording / outputs with timestamps>`
+- Clean plan after apply: [terraform plan -detailed-exitcode](evidence/terraform-plan-clean.txt) → `No changes`, `exit=0`; again after the rebuild ([output](evidence/terraform-plan-clean-after-rebuild.txt)) → `exit=0`. First apply on Learner Lab failed on S3 ([log](evidence/terraform-apply-s3-scp-error.log): SCP denies `s3:GetBucketObjectLockConfiguration`), fixed by [#35](https://github.com/MegaZhaba/finalDevOps/pull/35) (`awscc_s3_bucket`)
+- Destroy + apply from zero (2026-12-19, to roll out [#40](https://github.com/MegaZhaba/finalDevOps/pull/40)): DB dump saved off-cluster first → buckets emptied (COST.md) → [`terraform destroy`](evidence/terraform-destroy.log) **02:12:02 → 02:16:26 UTC, 45 destroyed**, no leftover volumes/EIPs/instances → [`terraform apply`](evidence/terraform-apply-from-zero.log) **02:16:39 → 02:18:07 UTC, 45 added** → bootstrap done 02:18:29 (both nodes Ready ~02:19) → [secrets](evidence/secrets-bootstrap-after-rebuild.txt), runner, `github-setup.sh`, [platform](https://github.com/MegaZhaba/finalDevOps/actions/runs/50431054501) (approved), [cd re-run](https://github.com/MegaZhaba/finalDevOps/actions/runs/50429827225) → [restore + healthcheck](evidence/restore-and-healthcheck-after-rebuild.txt): `restore ok: campus.items has 8 rows` (same 8 as before destroy), 8/8 OK. ~25 min from destroy to a healthy app with data.
 - State: local, git-ignored (`*.tfstate`); remote S3 backend prepared in [backend.tf.example](../terraform/backend.tf.example)
 
 ## 14. Decisions (ADRs)
@@ -167,7 +169,7 @@ instance role, so there are no cloud keys anywhere.
 ## 15. Cost and teardown
 
 - Estimate: [COST.md](COST.md) ≈ $54/month 24/7, ≈ $23/month at 8 h/day; calculator `<link>`
-- Destroyed: `<terraform destroy output + date>` (empty the buckets first, see [COST.md](COST.md#teardown))
+- Destroyed: once on 2026-12-19 02:12–02:16 UTC as part of the rebuild ([log](evidence/terraform-destroy.log)); final teardown: `<terraform destroy output + date>` (empty the buckets first, see [COST.md](COST.md#teardown))
 
 ## 16. Reflection
 
