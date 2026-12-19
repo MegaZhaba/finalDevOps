@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Student | Islam Uzakov, `<student ID>` |
+| Student | Islam Uzakov |
 | Repository | https://github.com/MegaZhaba/finalDevOps |
 | Final commit / tag | `main` → `4efddde` (release `v1.0.0` → `58e8a19`); `final` tag: `<create when the report is final>` |
 | Track | AWS (Learner Lab) |
