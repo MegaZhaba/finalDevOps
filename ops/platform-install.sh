@@ -33,6 +33,12 @@ echo "== 2/4 ClusterSecretStore + Grafana secrets"
 kubectl apply -k "$here/k8s/platform"
 kubectl wait clustersecretstore/aws-ssm --for=condition=Ready --timeout=120s
 kubectl -n monitoring wait externalsecret/grafana-secrets --for=condition=Ready --timeout=120s
+# k3s's helm controller re-renders Traefik from the HelmChartConfig: wait for 2 ready replicas
+for _ in $(seq 1 30); do
+  [[ "$(kubectl -n kube-system get deploy traefik -o jsonpath='{.status.readyReplicas}' 2> /dev/null)" == 2 ]] && break
+  sleep 10
+done
+kubectl -n kube-system rollout status deploy/traefik --timeout=120s
 
 echo "== 3/4 kube-prometheus-stack $KPS_VERSION (Grafana: http://$grafana_host)"
 helm upgrade --install kps oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack \
