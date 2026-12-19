@@ -1,8 +1,10 @@
 # Cluster-level objects, applied by ops/platform-install.sh after the
 # operators (External Secrets, kube-prometheus-stack) are installed.
+# traefik-ha.yaml reconfigures k3s's bundled Traefik (2 replicas + PDB).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - clustersecretstore.yaml
   - monitoring-namespace.yaml
   - grafana-externalsecret.yaml
+  - traefik-ha.yaml

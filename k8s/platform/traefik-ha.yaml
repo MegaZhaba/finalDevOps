@@ -1,0 +1,28 @@
+# k3s ships Traefik (the only ingress) with ONE replica on the server node.
+# `kubectl drain` of the server (node failure drill) then evicts it and every
+# request fails until it is rescheduled (measured: 530 of 2205 requests
+# HTTP 000). Two replicas on different nodes + a PDB keep one serving: the
+# svclb DaemonSet on the Elastic IP node forwards to whichever is ready.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    deployment:
+      replicas: 2
+    podDisruptionBudget:
+      enabled: true
+      minAvailable: 1
+    affinity:
+      podAntiAffinity:
+        # preferred, not required: with 2 nodes a required rule would block the
+        # chart's rolling update (maxUnavailable 0) and the drained replica
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: traefik
