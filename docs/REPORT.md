@@ -10,7 +10,7 @@
 | Repository | https://github.com/MegaZhaba/finalDevOps |
 | Final commit / tag | `main` → `4efddde` (release `v1.0.0` → `58e8a19`); `final` tag: `<create when the report is final>` |
 | Track | AWS (Learner Lab) |
-| Demo video | `<link>` — part 1 (12:25, RUNBOOK §5 items 1–6, 9–15) and part 2 (2:26, node failure drill after the fixes) |
+| Demo video | [part 1](https://drive.google.com/file/d/1zUk9OEGQoPedZwGiHULrtCWP8sRKunda/view) (12:25, RUNBOOK §5 items 1–6, 9–15) · [part 2](https://drive.google.com/file/d/1Chu9y3nOBA16lZawqsYRoULfff05p-Ki/view) (2:26, node failure drill after the fixes) · [folder](https://drive.google.com/drive/folders/1wRBWn1ONvkoLJVkPmriNui0ehc3meeap) |
 | Live URL (if still running) | http://app.54.144.231.16.nip.io (Grafana: http://grafana.54.144.231.16.nip.io) — new Elastic IP after the destroy + apply in §13 |
 
 ## 0. My variant
@@ -34,7 +34,9 @@
 
 ## 1. Architecture
 
-Diagram: [README → Architecture](../README.md#architecture) `<export the Mermaid diagram as PNG>`
+Diagram: [README → Architecture](../README.md#architecture), exported as PNG:
+
+![Architecture](img/00-architecture.png)
 
 Two Ubuntu VMs in my own VPC `10.31.0.0/16` form a k3s cluster. The server sits in the
 public subnet behind an Elastic IP and runs Traefik (the only internet-facing entry,
@@ -54,7 +56,9 @@ instance role, so there are no cloud keys anywhere.
 
 ## 3. Git workflow
 
-- Branch protection (set by [ops/github-setup.sh](../ops/github-setup.sh), [output](evidence/github-setup.txt)): PR required, 9 required checks, strict (up to date), `enforce_admins: true`, no force-push/deletion; fork PRs need approval (`all_external_contributors`). `<screenshot Settings → Branches>`
+- Branch protection (set by [ops/github-setup.sh](../ops/github-setup.sh), [output](evidence/github-setup.txt)): PR required, 9 required checks, strict (up to date), `enforce_admins: true`, no force-push/deletion; fork PRs need approval (`all_external_contributors`).
+
+  ![Branch protection rule for main](img/10-branch-protection-main.png)
 - PRs (also [#40](https://github.com/MegaZhaba/finalDevOps/pull/40) kubelet memory reservation): [closed PRs](https://github.com/MegaZhaba/finalDevOps/pulls?q=is%3Apr+is%3Amerged) — 16 merged (incl. deploy fixes [#35](https://github.com/MegaZhaba/finalDevOps/pull/35) S3 under the Learner Lab SCP, [#36](https://github.com/MegaZhaba/finalDevOps/pull/36) runner KUBECONFIG, [#37](https://github.com/MegaZhaba/finalDevOps/pull/37) Traefik HA, [#38](https://github.com/MegaZhaba/finalDevOps/pull/38) node-exporter SG)
 - Releases: [v1.0.0](https://github.com/MegaZhaba/finalDevOps/releases/tag/v1.0.0) (approved [release run](https://github.com/MegaZhaba/finalDevOps/actions/runs/50417406440)) + [CHANGELOG.md](../CHANGELOG.md). v0.1.0 and v0.2.0 are CHANGELOG sections only: `<no git tags / GitHub Releases exist for them>`
 - gitleaks on full history: [gitleaks job, CI on main 8698dd9](https://github.com/MegaZhaba/finalDevOps/actions/runs/50421707455/job/155573362112) — pass
@@ -131,7 +135,13 @@ instance role, so there are no cloud keys anywhere.
 ## 10. Monitoring
 
 - Prometheus targets ([API output](evidence/image-and-prometheus.txt)): campus-app 2/2, mysql 1/1, kube-state-metrics 1/1, kubelet 6/6, apiserver, coredns, alertmanager, operator all up; node-exporter was **1/2** (agent blocked by its SG) → **2/2** after [#38](https://github.com/MegaZhaba/finalDevOps/pull/38)
-- Dashboard JSON: [monitoring/grafana/campus-platform.json](../monitoring/grafana/campus-platform.json) `<screenshot>`
+- Dashboard JSON: [monitoring/grafana/campus-platform.json](../monitoring/grafana/campus-platform.json), live after the rebuild (last 1 h: the drain drill at 02:30 UTC is the spike):
+
+  ![Grafana dashboard](img/11-grafana-dashboard.png)
+
+- Alert rules loaded in Grafana from the PrometheusRule (9 rules, all Normal at rest):
+
+  ![Grafana alert rules](img/12-grafana-alert-rules.png)
 - Alert rules: [prometheusrule.yaml](../k8s/base/monitoring/prometheusrule.yaml) (3 % errors, 400 ms p95, + 7 more), unit-tested by [alerts-test.yaml](../monitoring/tests/alerts-test.yaml)
 - Fired on purpose ([output](evidence/alert-mysqldown.txt)): `kubectl -n campus scale sts/mysql --replicas=0` → `MySQLDown pending` … **`MySQLDown firing` at +140 s** (Prometheus API; +80 s in an earlier run) → scaled back to 1
 
