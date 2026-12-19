@@ -8,7 +8,7 @@
 |---|---|
 | Student | Islam Uzakov |
 | Repository | https://github.com/MegaZhaba/finalDevOps |
-| Final commit / tag | `main` → `4efddde` (release `v1.0.0` → `58e8a19`); `final` tag: `<create when the report is final>` |
+| Final commit / tag | tag [`final`](https://github.com/MegaZhaba/finalDevOps/tree/final) on `main` (the merge commit of this line); app release [`v1.0.0`](https://github.com/MegaZhaba/finalDevOps/releases/tag/v1.0.0) → `58e8a19` |
 | Track | AWS (Learner Lab) |
 | Demo video | [part 1](https://drive.google.com/file/d/1zUk9OEGQoPedZwGiHULrtCWP8sRKunda/view) (12:25, RUNBOOK §5 items 1–6, 9–15) · [part 2](https://drive.google.com/file/d/1Chu9y3nOBA16lZawqsYRoULfff05p-Ki/view) (2:26, node failure drill after the fixes) · [folder](https://drive.google.com/drive/folders/1wRBWn1ONvkoLJVkPmriNui0ehc3meeap) |
 | Live URL (if still running) | http://app.54.144.231.16.nip.io (Grafana: http://grafana.54.144.231.16.nip.io) — new Elastic IP after the destroy + apply in §13 |
