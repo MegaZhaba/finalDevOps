@@ -85,9 +85,16 @@ providers:
 EOT
 
 # --- 4. k3s server ---
+# Kubelet memory reservation: the nodes have no swap, so without it a node that
+# receives evicted pods (drain drill) runs out of memory and hangs (the agent did:
+# NotReady, reboot needed). Reserved memory is kept out of "allocatable", and the
+# kubelet evicts pods before the kernel thrashes.
 curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="$K3S_VERSION" sh -s - server \
   --node-name "$PREFIX-server" \
   --node-label role=server \
+  --kubelet-arg=system-reserved=memory=256Mi \
+  --kubelet-arg=kube-reserved=memory=256Mi \
+  --kubelet-arg='eviction-hard=memory.available<150Mi' \
   --write-kubeconfig-mode 0600
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 retry 30 kubectl wait --for=condition=Ready "node/$PREFIX-server" --timeout=10s
